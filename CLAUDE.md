@@ -79,9 +79,23 @@ pnpm lint
 - 백엔드에서 고칠 점을 발견하면 바로 고치지 않고 먼저 알린다. 어느 서버 담당에게 갈 일인지 함께 적는다.
 - `.env`는 커밋하지 않는다. `.env.example`만 커밋한다.
 
+## 쓰는 도구
+
+- UI: Tailwind CSS v4 + shadcn/ui. 부품은 `pnpm dlx shadcn@latest add <이름>`으로 추가하고 `src/shared/ui`에 들어간다. 생성된 파일은 되도록 그대로 둔다.
+- 서버 상태: React Query. 전역 설정은 `src/app/providers/QueryProvider.tsx`에 있다.
+- 라우터: TanStack Router. 경로는 `src/app/router.tsx` 한 파일에 코드로 선언한다 (파일 기반 라우팅과 코드 생성은 쓰지 않는다). 주소의 값이 필요하면 이 파일에서 검증해 화면에 props로 넘긴다.
+- 경로 별칭: `@/`는 `src/`다.
+
+## import 규칙 (린트가 막는다)
+
+레이어 경계는 `.oxlintrc.json`의 `no-restricted-imports`로 강제한다. `pnpm lint`에서 에러가 난다.
+
+- 다른 레이어는 `@/레이어/슬라이스`로만 가져온다. 예: `@/entities/session`. `@/entities/session/model/x`처럼 안쪽 경로는 막힌다.
+- shared만 `@/shared/ui/button`처럼 안쪽까지 가져올 수 있다.
+- 같은 슬라이스 안에서는 상대 경로(`./`, `../`)를 쓴다. `../../` 이상은 막힌다. 슬라이스 안 폴더를 두 단계 이상 깊게 만들지 않는다.
+- 규칙은 허용 목록이다. 레이어 폴더를 새로 만들면 `.oxlintrc.json`에 열어 주기 전까지 import할 수 없다.
+- 린트가 못 잡는 경우가 하나 있다. 슬라이스 최상단 파일에서 `../다른슬라이스`로 가져오는 것이다. 쓰지 않는다.
+
 ## 아직 정하지 않은 것
 
-- UI 부품: 직접 만들지, Tailwind CSS와 shadcn/ui를 쓸지
-- 서버 상태 관리: React Query를 쓸지
-- 레이어 경계를 린트로 강제하는 방법 (oxlint에서 어떻게 할지 확인 필요)
 - 3번이 되묻는 경우(질문 문장만 오고 선택지가 없음)를 화면에서 어떻게 받을지
