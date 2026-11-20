@@ -27,7 +27,12 @@ pnpm install
 pnpm dev        # http://localhost:5173
 pnpm build      # 타입 체크 + 빌드
 pnpm lint
+pnpm test       # vitest. 테스트는 model의 순수 함수 옆에 *.test.ts로 둔다
 ```
+
+서버 주소는 `.env`로 바꾼다 (`.env.example` 참고). 값이 없으면 로컬 주소(8001, 8002)를 쓴다.
+
+`samples/`에는 화면 개발용 샘플 응답이 있다. 안내서 원문이 들어 있어 커밋하지 않는다 (`.gitignore`). 폴더가 없으면 화면은 실제 서버로만 확인한다.
 
 ## 구조: FSD
 
@@ -82,6 +87,8 @@ pnpm lint
 ## 쓰는 도구
 
 - UI: Tailwind CSS v4 + shadcn/ui. 부품은 `pnpm dlx shadcn@latest add <이름>`으로 추가하고 `src/shared/ui`에 들어간다. 생성된 파일은 되도록 그대로 둔다.
+- 모달: `src/shared/ui/modal.tsx`의 `Modal` 틀에 내용만 넣는다 (제목·닫기·본문 스크롤이 들어 있다). 화면에서 `dialog.tsx`를 직접 조립하지 않는다.
+- 도움말: 화면에 늘 적기에는 긴 설명은 `src/shared/ui/info-tip.tsx`의 `InfoTip`으로 제목 옆에 둔다.
 - 서버 상태: React Query. 전역 설정은 `src/app/providers/QueryProvider.tsx`에 있다.
 - 라우터: TanStack Router. 경로는 `src/app/router.tsx` 한 파일에 코드로 선언한다 (파일 기반 라우팅과 코드 생성은 쓰지 않는다). 주소의 값이 필요하면 이 파일에서 검증해 화면에 props로 넘긴다.
 - 경로 별칭: `@/`는 `src/`다.
