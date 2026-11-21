@@ -1,0 +1,146 @@
+import type { LogDetailDto } from '../api/historyApi'
+import { toHistoryEntry, type HistoryEntry } from './history'
+import { isVerdict, type Verdict } from './verdict'
+
+/** "이름: 값" 한 쌍 */
+export interface LabeledValue {
+  label: string
+  value: string
+}
+
+/** 쟁점 하나의 판정과 그 근거 */
+export interface IssueDetail {
+  issue: string
+  verdict: Verdict | null
+  reason: string
+  /** 판정에 쓰인 사내 현황 */
+  internal: LabeledValue[]
+  evidenceIds: string[]
+}
+
+export interface ActionStep {
+  step: number
+  text: string
+  evidenceIds: string[]
+}
+
+export const DOCUMENT_KINDS = ['reply', 'vendor_reply', 'policy_revision'] as const
+export type DocumentKind = (typeof DOCUMENT_KINDS)[number]
+
+// Record라서 문서 종류가 추가되면 여기서 컴파일 에러가 난다
+export const DOCUMENT_TITLE: Record<DocumentKind, string> = {
+  reply: '내부 회신문',
+  vendor_reply: '업체 회신문',
+  policy_revision: '처리방침 개정 문구',
+}
+
+export interface ReviewDocument {
+  kind: DocumentKind
+  title: string
+  text: string
+}
+
+/** 쟁점이 확정되지 않았을 때의 경우별 결과 */
+export interface BranchOutcome {
+  condition: string
+  verdict: Verdict | null
+  note: string
+}
+
+/** 화면이 쓰는 점검 한 건의 전체 내용 */
+export interface ReviewDetail {
+  /** 목록과 같은 요약 (일시, 질문, 업체, 최종 결과) */
+  entry: HistoryEntry
+  /** 판정에 쓴 조건. 2번이 질문에서 뽑았거나 담당자에게 물어 채운 값 */
+  inputs: LabeledValue[]
+  issues: IssueDetail[]
+  /** 분류 단계에서 나온 확인할 의무 */
+  obligations: string[]
+  actions: ActionStep[]
+  documents: ReviewDocument[]
+  branches: BranchOutcome[]
+  warnings: string[]
+}
+
+const SLOT_KEYS = [
+  'our_role',
+  'data_source',
+  'counterparty',
+  'counterparty_name',
+  'sub_vendor_name',
+  'purpose',
+  'purpose_detail',
+  'data_items',
+  'ai_training',
+  'storage_location',
+  'collection_channel',
+] as const
+type SlotKey = (typeof SLOT_KEYS)[number]
+
+const SLOT_LABEL: Record<SlotKey, string> = {
+  our_role: '우리 회사 역할',
+  data_source: '정보 출처',
+  counterparty: '상대방',
+  counterparty_name: '상대 업체',
+  sub_vendor_name: '하위 업체',
+  purpose: '이용 목적',
+  purpose_detail: '구체적 업무',
+  data_items: '처리 항목',
+  ai_training: 'AI 학습',
+  storage_location: '보관 위치',
+  collection_channel: '수집 경로',
+}
+
+/** 서버 값을 화면에 적을 글로 바꾼다. 적을 것이 없으면 null */
+function toText(value: unknown): string | null {
+  if (value === null || value === undefined || value === '') return null
+  if (Array.isArray(value)) return value.length > 0 ? value.map(String).join(', ') : null
+  // 3번은 확인되지 않은 값을 "unknown"으로 준다
+  if (value === 'unknown') return '확인되지 않음'
+  return String(value)
+}
+
+function toLabeledValues(record: Record<string, unknown>): LabeledValue[] {
+  return Object.entries(record).flatMap(([label, raw]) => {
+    const value = toText(raw)
+    return value === null ? [] : [{ label, value }]
+  })
+}
+
+function toInputs(slots: Record<string, unknown>): LabeledValue[] {
+  const known = SLOT_KEYS.flatMap((key) => {
+    const value = toText(slots[key])
+    return value === null ? [] : [{ label: SLOT_LABEL[key], value }]
+  })
+  // 목록에 없는 슬롯이 서버에 추가되면 이름 그대로라도 보여준다
+  const extra = toLabeledValues(Object.fromEntries(Object.entries(slots).filter(([key]) => !(SLOT_KEYS as readonly string[]).includes(key))))
+  return [...known, ...extra]
+}
+
+export function toReviewDetail(dto: LogDetailDto): ReviewDetail {
+  const response = dto.response
+  const documents = response.documents ?? {}
+  return {
+    entry: toHistoryEntry(dto),
+    inputs: toInputs(dto.slots),
+    issues: (response.per_issue ?? []).map((p) => ({
+      issue: p.issue,
+      verdict: isVerdict(p.verdict) ? p.verdict : null,
+      reason: p.reason ?? '',
+      internal: toLabeledValues(p.internal ?? {}),
+      evidenceIds: p.evidence_ids ?? [],
+    })),
+    obligations: dto.classification.obligations ?? [],
+    actions: (response.actions ?? []).map((a) => ({ step: a.step, text: a.text, evidenceIds: a.evidence_ids ?? [] })),
+    documents: DOCUMENT_KINDS.flatMap((kind) => {
+      const text = documents[kind]
+      return text ? [{ kind, title: DOCUMENT_TITLE[kind], text }] : []
+    }),
+    branches: (response.branches ?? []).map((b) => ({
+      condition: b.condition,
+      verdict: isVerdict(b.verdict) ? b.verdict : null,
+      note: b.note ?? '',
+    })),
+    warnings: response.warnings ?? [],
+  }
+}

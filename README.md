@@ -1,32 +1,34 @@
-# React + TypeScript + Vite
+# precheck-web
 
-This template provides a minimal setup to get React working in Vite with HMR and some Oxlint rules.
+React + TypeScript + Vite 기반 웹 프로젝트입니다.
 
-Currently, two official plugins are available:
+## 기술 스택
 
-- [@vitejs/plugin-react](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react) uses [Oxc](https://oxc.rs)
-- [@vitejs/plugin-react-swc](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react-swc) uses [SWC](https://swc.rs/)
+- React 19
+- TypeScript 7
+- Vite 8
+- Oxlint
+- pnpm
 
-## React Compiler
+## 시작하기
 
-The React Compiler is not enabled on this template because of its impact on dev & build performances. To add it, see [this documentation](https://react.dev/learn/react-compiler/installation).
+Node.js 22 이상과 pnpm이 필요합니다.
 
-## Expanding the Oxlint configuration
-
-If you are developing a production application, we recommend enabling type-aware lint rules by installing `oxlint-tsgolint` and editing `.oxlintrc.json`:
-
-```json
-{
-  "$schema": "./node_modules/oxlint/configuration_schema.json",
-  "plugins": ["react", "typescript", "oxc"],
-  "options": {
-    "typeAware": true
-  },
-  "rules": {
-    "react/rules-of-hooks": "error",
-    "react/only-export-components": ["warn", { "allowConstantExport": true }]
-  }
-}
+```bash
+pnpm install
+pnpm dev
 ```
 
-See the [Oxlint rules documentation](https://oxc.rs/docs/guide/usage/linter/rules) for the full list of rules and categories.
+## 스크립트
+
+| 명령어 | 설명 |
+| --- | --- |
+| `pnpm dev` | 개발 서버 실행 |
+| `pnpm build` | 타입 체크 후 프로덕션 빌드 (`dist/`) |
+| `pnpm lint` | Oxlint 검사 |
+| `pnpm preview` | 빌드 결과물 로컬 미리보기 |
+
+## 참고
+
+- 린터는 ESLint 대신 Oxlint를 사용합니다. 설정은 `.oxlintrc.json`에 있습니다.
+- ESLint로 바꾸려면 TypeScript를 6.x로 내려야 합니다. typescript-eslint가 아직 TypeScript 7을 지원하지 않습니다.
