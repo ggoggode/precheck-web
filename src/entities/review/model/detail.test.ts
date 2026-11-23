@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import type { LogDetailDto } from '../api/historyApi'
-import { toReviewDetail } from './detail'
+import { evidenceIdsOf, toReviewDetail } from './detail'
 
 const dto: LogDetailDto = {
   id: 2,
@@ -90,5 +90,20 @@ describe('toReviewDetail', () => {
     })
     expect(asked.entry.outcome).toEqual({ kind: 'need-info', question: '업체명을 다시 확인해 주세요.' })
     expect([asked.issues, asked.actions, asked.documents, asked.warnings]).toEqual([[], [], [], []])
+    expect(asked.missing).toEqual(['counterparty_name'])
+  })
+})
+
+describe('evidenceIdsOf', () => {
+  it('쟁점과 해야 할 일의 근거를 순서대로 한 번씩 모은다', () => {
+    const detail = toReviewDetail({
+      ...dto,
+      response: {
+        ...dto.response,
+        per_issue: [{ issue: '위탁', verdict: '가능', reason: '', evidence_ids: ['A', 'B'] }],
+        actions: [{ step: 1, text: '할 일', evidence_ids: ['B', 'C'] }],
+      },
+    })
+    expect(evidenceIdsOf(detail)).toEqual(['A', 'B', 'C'])
   })
 })

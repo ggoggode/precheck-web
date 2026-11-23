@@ -16,11 +16,16 @@ export class ApiError extends Error {
 type Query = Record<string, string | number | boolean | null | undefined>
 
 function buildUrl(baseUrl: string, path: string, query?: Query): string {
-  const url = new URL(path, baseUrl)
+  // baseUrl은 "/api/session"처럼 상대 경로일 수도, "http://localhost:8001"처럼 전체 주소일 수도 있다
+  const url = new URL(`${baseUrl.replace(/\/$/, '')}${path}`, window.location.origin)
   for (const [key, value] of Object.entries(query ?? {})) {
     if (value !== null && value !== undefined) url.searchParams.set(key, String(value))
   }
   return url.toString()
+}
+
+function isProxyUnreachable(body: unknown): boolean {
+  return typeof body === 'object' && body !== null && (body as { error?: { code?: unknown } }).error?.code === 'PROXY_UNREACHABLE'
 }
 
 async function request<T>(url: string, init: RequestInit): Promise<T> {
@@ -31,6 +36,9 @@ async function request<T>(url: string, init: RequestInit): Promise<T> {
     throw new ApiError(0, '서버에 연결하지 못했습니다.')
   }
   const body: unknown = await response.json().catch(() => null)
+  if (isProxyUnreachable(body)) {
+    throw new ApiError(0, '서버에 연결하지 못했습니다.')
+  }
   if (!response.ok) {
     throw new ApiError(response.status, `요청이 실패했습니다 (${response.status}).`, body)
   }

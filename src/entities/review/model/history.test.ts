@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import type { LogSummaryDto } from '../api/historyApi'
-import { toHistoryEntry, toIssueStats } from './history'
+import { latestPerSession, toHistoryEntry, toIssueStats } from './history'
 
 const dto: LogSummaryDto = {
   id: 7,
@@ -98,5 +98,21 @@ describe('toIssueStats', () => {
     const rows = toIssueStats({ total: 1, need_info: 0, overall: { 가능: 1 }, by_issue: { '새 쟁점': { 가능: 1 } } }).byIssue
     expect(rows[0]).toMatchObject({ issue: '새 쟁점', total: 1 })
     expect(rows).toHaveLength(8)
+  })
+})
+
+describe('latestPerSession', () => {
+  it('세션마다 가장 나중 기록만 남기고 순서는 그대로 둔다', () => {
+    const entries = [
+      toHistoryEntry({ ...dto, id: 9, session_id: 'b' }),
+      toHistoryEntry({ ...dto, id: 8, session_id: 'a', response_type: 'result' }),
+      toHistoryEntry({ ...dto, id: 5, session_id: 'a', response_type: 'need_info', verdict: null }),
+      toHistoryEntry({ ...dto, id: 3, session_id: 'c' }),
+    ]
+    expect(latestPerSession(entries).map((e) => [e.sessionId, e.id])).toEqual([
+      ['b', 9],
+      ['a', 8],
+      ['c', 3],
+    ])
   })
 })

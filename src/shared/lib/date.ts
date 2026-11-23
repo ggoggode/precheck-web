@@ -22,3 +22,41 @@ const DATE_TIME = new Intl.DateTimeFormat('ko-KR', {
 export function formatDateTime(date: Date): string {
   return DATE_TIME.format(date)
 }
+
+const DATE = new Intl.DateTimeFormat('ko-KR', { timeZone: 'Asia/Seoul', year: 'numeric', month: '2-digit', day: '2-digit' })
+
+/** 한국 날짜 "2026. 11. 13." */
+export function formatDate(date: Date): string {
+  return DATE.format(date)
+}
+
+const SHORT_DATE_TIME = new Intl.DateTimeFormat('ko-KR', {
+  timeZone: 'Asia/Seoul',
+  month: '2-digit',
+  day: '2-digit',
+  hour: '2-digit',
+  minute: '2-digit',
+  hour12: false,
+})
+
+/** 올해 안의 시각을 짧게 "11. 13. 09:18" */
+export function formatShortDateTime(date: Date): string {
+  return SHORT_DATE_TIME.format(date)
+}
+
+const DAY = 24 * 60 * 60 * 1000
+
+/**
+ * 날짜("2026-12-01")까지 남은 날. 오늘이면 0, 지났으면 음수.
+ * 날짜만 있는 값은 한국 날짜로 보고 비교한다.
+ */
+export function daysUntil(date: string, now: Date = new Date()): number {
+  const today = new Date(`${toKoreanDateKey(now)}T00:00:00Z`).getTime()
+  const target = new Date(`${date.slice(0, 10)}T00:00:00Z`).getTime()
+  return Math.round((target - today) / DAY)
+}
+
+/** 한국 날짜를 "2026-11-13" 꼴로 */
+export function toKoreanDateKey(date: Date): string {
+  return new Intl.DateTimeFormat('en-CA', { timeZone: 'Asia/Seoul' }).format(date)
+}

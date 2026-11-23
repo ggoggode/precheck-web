@@ -1,4 +1,6 @@
 import type { ReactNode } from 'react'
+import { Link } from '@tanstack/react-router'
+import { ArrowRight } from 'lucide-react'
 import { useHistoryDetail, VerdictBadge, type LabeledValue, type ReviewDetail } from '@/entities/review'
 import { formatDateTime } from '@/shared/lib/date'
 import { Badge } from '@/shared/ui/badge'
@@ -8,7 +10,7 @@ import { Modal } from '@/shared/ui/modal'
 import { Skeleton } from '@/shared/ui/skeleton'
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/shared/ui/tabs'
 
-/** 점검 한 건의 전체 내용을 보여주는 모달. id가 null이면 닫혀 있다 */
+/** 점검 한 건의 전체 내용을 미리 보는 모달. 처리·메모·확인 요청은 상세 화면에서 한다. id가 null이면 닫혀 있다 */
 export function HistoryDetailModal({ id, onClose }: { id: number | null; onClose: () => void }) {
   const detail = useHistoryDetail(id)
   const entry = detail.data?.entry
@@ -20,6 +22,16 @@ export function HistoryDetailModal({ id, onClose }: { id: number | null; onClose
       size="lg"
       title="점검 상세"
       description={entry ? [formatDateTime(entry.createdAt), entry.counterparty, entry.subVendor && `하위 업체 ${entry.subVendor}`].filter(Boolean).join(' · ') : undefined}
+      footer={
+        entry && (
+          <Button asChild>
+            <Link to="/history/$sessionId" params={{ sessionId: entry.sessionId }}>
+              상세 화면에서 보기
+              <ArrowRight data-icon="inline-end" aria-hidden />
+            </Link>
+          </Button>
+        )
+      }
     >
       {detail.isPending && <Skeleton className="h-80 w-full" />}
       {detail.isError && (

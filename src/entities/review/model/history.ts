@@ -17,6 +17,8 @@ export interface IssueVerdict {
 /** 화면이 쓰는 이력 한 줄 */
 export interface HistoryEntry {
   id: number
+  /** 2번 세션 id. 되묻기를 거치면 한 세션에 기록이 여러 줄 생긴다 */
+  sessionId: string
   question: string
   /** 상대 업체 이름. 모르면 null */
   counterparty: string | null
@@ -32,6 +34,7 @@ export interface HistoryEntry {
 export function toHistoryEntry(dto: LogSummaryDto): HistoryEntry {
   return {
     id: dto.id,
+    sessionId: dto.session_id,
     question: dto.question,
     counterparty: dto.counterparty_name || null,
     subVendor: dto.sub_vendor_name || null,
@@ -45,6 +48,16 @@ export function toHistoryEntry(dto: LogSummaryDto): HistoryEntry {
     internalEnabled: dto.internal_enabled,
     createdAt: parseServerDate(dto.created_at),
   }
+}
+
+/** 같은 세션의 기록 가운데 가장 나중 것만 남긴다 (되묻기 뒤 판정이 나면 판정 줄이 남는다). 순서는 유지한다 */
+export function latestPerSession(entries: HistoryEntry[]): HistoryEntry[] {
+  const latest = new Map<string, HistoryEntry>()
+  for (const entry of entries) {
+    const prev = latest.get(entry.sessionId)
+    if (!prev || entry.id > prev.id) latest.set(entry.sessionId, entry)
+  }
+  return entries.filter((entry) => latest.get(entry.sessionId) === entry)
 }
 
 export interface VerdictCount {

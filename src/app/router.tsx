@@ -1,7 +1,10 @@
 import { createRootRoute, createRoute, createRouter } from '@tanstack/react-router'
+import { DashboardPage } from '@/pages/dashboard'
 import { HistoryPage } from '@/pages/history'
 import { InternalStatusPage } from '@/pages/internal-status'
 import { PrecheckPage } from '@/pages/precheck'
+import { RegulationUpdatesPage } from '@/pages/regulation-updates'
+import { ReviewDetailPage } from '@/pages/review-detail'
 import { RootLayout } from './RootLayout'
 
 // 이 파일은 경로를 선언하고 화면을 연결하는 일만 한다.
@@ -12,7 +15,13 @@ const rootRoute = createRootRoute({ component: RootLayout })
 const precheckRoute = createRoute({
   getParentRoute: () => rootRoute,
   path: '/',
-  component: PrecheckPage,
+  // ?resume=세션id 면 멈춘 검토를 이어서 한다
+  validateSearch: (search: Record<string, unknown>): { resume?: string } => (typeof search.resume === 'string' && search.resume ? { resume: search.resume } : {}),
+  component: function PrecheckRoute() {
+    const { resume } = precheckRoute.useSearch()
+    // 이어서 할 검토가 바뀌면 화면 상태를 처음부터 다시 만든다
+    return <PrecheckPage key={resume ?? 'new'} resumeId={resume} />
+  },
 })
 
 const historyRoute = createRoute({
@@ -21,15 +30,36 @@ const historyRoute = createRoute({
   component: HistoryPage,
 })
 
+const reviewDetailRoute = createRoute({
+  getParentRoute: () => rootRoute,
+  path: '/history/$sessionId',
+  component: function ReviewDetailRoute() {
+    const { sessionId } = reviewDetailRoute.useParams()
+    return <ReviewDetailPage sessionId={sessionId} />
+  },
+})
+
+const updatesRoute = createRoute({
+  getParentRoute: () => rootRoute,
+  path: '/updates',
+  component: RegulationUpdatesPage,
+})
+
+const dashboardRoute = createRoute({
+  getParentRoute: () => rootRoute,
+  path: '/dashboard',
+  component: DashboardPage,
+})
+
 const internalStatusRoute = createRoute({
   getParentRoute: () => rootRoute,
   path: '/internal',
   component: InternalStatusPage,
 })
 
-const routeTree = rootRoute.addChildren([precheckRoute, historyRoute, internalStatusRoute])
+const routeTree = rootRoute.addChildren([precheckRoute, historyRoute, reviewDetailRoute, updatesRoute, dashboardRoute, internalStatusRoute])
 
-export const router = createRouter({ routeTree })
+export const router = createRouter({ routeTree, scrollRestoration: true })
 
 // 링크의 to 값과 파라미터를 타입으로 검사하게 한다
 declare module '@tanstack/react-router' {
