@@ -66,6 +66,11 @@ export function fetchHistory(limit: number, signal?: AbortSignal): Promise<LogSu
   return getJson<LogSummaryDto[]>(env.actionApiUrl, '/history', { limit }, signal)
 }
 
+/** 한 세션의 기록. 되묻기를 거치면 여러 줄이다 */
+export function fetchSessionHistory(sessionId: string, signal?: AbortSignal): Promise<LogSummaryDto[]> {
+  return getJson<LogSummaryDto[]>(env.actionApiUrl, '/history', { session_id: sessionId, limit: 20 }, signal)
+}
+
 export function fetchHistoryDetail(id: number, signal?: AbortSignal): Promise<LogDetailDto> {
   return getJson<LogDetailDto>(env.actionApiUrl, `/history/${id}`, undefined, signal)
 }

@@ -1,13 +1,13 @@
 @import "tailwindcss";
 @import "tw-animate-css";
 @import "shadcn/tailwind.css";
-@import "@fontsource-variable/geist";
+@import "pretendard/dist/web/variable/pretendardvariable-dynamic-subset.css";
 
 @custom-variant dark (&:is(.dark *));
 
 @theme inline {
     --font-heading: var(--font-sans);
-    --font-sans: 'Geist Variable', sans-serif;
+    --font-sans: 'Pretendard Variable', Pretendard, -apple-system, BlinkMacSystemFont, system-ui, sans-serif;
     --color-sidebar-ring: var(--sidebar-ring);
     --color-sidebar-border: var(--sidebar-border);
     --color-sidebar-accent-foreground: var(--sidebar-accent-foreground);
@@ -46,41 +46,46 @@
     --radius-2xl: calc(var(--radius) * 1.8);
     --radius-3xl: calc(var(--radius) * 2.2);
     --radius-4xl: calc(var(--radius) * 2.6);
+    --shadow-float: var(--float-shadow);
 }
 
 :root {
-    --background: oklch(1 0 0);
-    --foreground: oklch(0.145 0 0);
-    --card: oklch(1 0 0);
-    --card-foreground: oklch(0.145 0 0);
-    --popover: oklch(1 0 0);
-    --popover-foreground: oklch(0.145 0 0);
-    --primary: oklch(0.205 0 0);
-    --primary-foreground: oklch(0.985 0 0);
-    --secondary: oklch(0.97 0 0);
-    --secondary-foreground: oklch(0.205 0 0);
-    --muted: oklch(0.97 0 0);
-    --muted-foreground: oklch(0.556 0 0);
-    --accent: oklch(0.97 0 0);
-    --accent-foreground: oklch(0.205 0 0);
-    --destructive: oklch(0.577 0.245 27.325);
-    --border: oklch(0.922 0 0);
-    --input: oklch(0.922 0 0);
-    --ring: oklch(0.708 0 0);
-    --chart-1: oklch(0.87 0 0);
-    --chart-2: oklch(0.556 0 0);
-    --chart-3: oklch(0.439 0 0);
-    --chart-4: oklch(0.371 0 0);
-    --chart-5: oklch(0.269 0 0);
+    /* PreCheck 팔레트: 보라(#5b3fe0) 하나를 주색으로 쓰고, 연보라는 강조 배경에만 쓴다 */
+    --background: #ffffff;
+    --foreground: #1c1233;
+    --card: #ffffff;
+    --card-foreground: #1c1233;
+    --popover: #ffffff;
+    --popover-foreground: #1c1233;
+    --primary: #5b3fe0;
+    --primary-foreground: #ffffff;
+    --secondary: #e4dcff;
+    --secondary-foreground: #3b2596;
+    --muted: #f5f4f9;
+    --muted-foreground: #5e5873;
+    --accent: #efebfd;
+    --accent-foreground: #3b2596;
+    --destructive: #b42318;
+    --border: #e7e5ee;
+    --input: #dcd9e6;
+    --ring: #5b3fe0;
+    --chart-1: #5b3fe0;
+    --chart-2: #8f7cf0;
+    --chart-3: #c2b7f7;
+    --chart-4: #3b2596;
+    --chart-5: #1c1233;
     --radius: 0.625rem;
-    --sidebar: oklch(0.985 0 0);
-    --sidebar-foreground: oklch(0.145 0 0);
-    --sidebar-primary: oklch(0.205 0 0);
-    --sidebar-primary-foreground: oklch(0.985 0 0);
-    --sidebar-accent: oklch(0.97 0 0);
-    --sidebar-accent-foreground: oklch(0.205 0 0);
-    --sidebar-border: oklch(0.922 0 0);
-    --sidebar-ring: oklch(0.708 0 0);
+    --sidebar: #fbfaff;
+    --sidebar-foreground: #1c1233;
+    --sidebar-primary: #5b3fe0;
+    --sidebar-primary-foreground: #ffffff;
+    --sidebar-accent: #efebfd;
+    --sidebar-accent-foreground: #3b2596;
+    --sidebar-border: #e7e5ee;
+    --sidebar-ring: #5b3fe0;
+    /* 입력칸 뒤 원형 그라데이션 (한 가지 색) */
+    --brand-glow: rgb(91 63 224 / 0.16);
+    --float-shadow: 0 12px 40px -12px rgb(28 18 51 / 0.18);
 }
 
 .dark {
@@ -90,8 +95,10 @@
     --card-foreground: oklch(0.985 0 0);
     --popover: oklch(0.205 0 0);
     --popover-foreground: oklch(0.985 0 0);
-    --primary: oklch(0.922 0 0);
-    --primary-foreground: oklch(0.205 0 0);
+    --primary: #a493f5;
+    --primary-foreground: #1c1233;
+    --brand-glow: rgb(164 147 245 / 0.14);
+    --float-shadow: 0 12px 40px -12px rgb(0 0 0 / 0.5);
     --secondary: oklch(0.269 0 0);
     --secondary-foreground: oklch(0.985 0 0);
     --muted: oklch(0.269 0 0);
@@ -126,5 +133,7 @@
     }
   html {
     @apply font-sans;
+    /* 한국어 문장이 단어 중간에서 끊기지 않게 한다 */
+    word-break: keep-all;
     }
 }

@@ -60,8 +60,11 @@ export interface ReviewDetail {
   documents: ReviewDocument[]
   branches: BranchOutcome[]
   warnings: string[]
+  /** 3번이 확인하지 못한 조건 */
+  missing: string[]
 }
 
+// 3번 이력의 슬롯 이름. 2번 이름(data_origin, counterparty_use 등)은 session 슬라이스가 맡는다
 const SLOT_KEYS = [
   'our_role',
   'data_source',
@@ -142,5 +145,11 @@ export function toReviewDetail(dto: LogDetailDto): ReviewDetail {
       note: b.note ?? '',
     })),
     warnings: response.warnings ?? [],
+    missing: response.missing ?? [],
   }
+}
+
+/** 점검 한 건이 인용한 근거 id. 쟁점 판정과 해야 할 일에 나온 순서대로, 겹치면 한 번만 */
+export function evidenceIdsOf(detail: ReviewDetail): string[] {
+  return [...new Set([...detail.issues.flatMap((issue) => issue.evidenceIds), ...detail.actions.flatMap((action) => action.evidenceIds)])]
 }
