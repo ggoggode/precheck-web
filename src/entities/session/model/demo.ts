@@ -1,4 +1,4 @@
-import type { QuestionStepDto, SlotsDto, ValidatedStepDto } from '../api/sessionApi'
+import type { FollowupDto, QuestionStepDto, SlotsDto, ValidatedStepDto } from '../api/sessionApi'
 
 // 2번에 닿지 않을 때 흐름을 보여주는 데모 응답. 실제 판정이 아니다.
 // 판정 내용(쟁점, 해야 할 일, 회신문)은 review 슬라이스의 데모 이력과 맞춘다.
@@ -70,5 +70,19 @@ export function demoValidatedStep(sessionId: string): ValidatedStepDto {
         { step: 3, text: '문자 발송 대상을 광고 수신 동의 회원으로 한정' },
       ],
     },
+  }
+}
+
+/** 2번에 닿지 않을 때의 추가 질의응답 데모 답. 실제 답이 아니다 */
+export function demoFollowup(sessionId: string, question: string): FollowupDto {
+  const changesFacts = /해외|국외|민감|건강|주민|학습|재위탁|다른 업체/.test(question)
+  return {
+    session_id: sessionId,
+    answer: changesFacts
+      ? '질문하신 내용은 처음 검토한 조건과 달라서 판정이 바뀔 수 있습니다. 바뀐 내용을 넣어 다시 검토해 주세요.'
+      : '데모 답변입니다. 판정에 쓴 근거 기준으로 보면, 진행 조건을 모두 갖춘 뒤 진행하시면 됩니다. 실제 서버에 연결하면 근거를 들어 답합니다.',
+    evidences: [{ chunk_id: 'PIPA:17:1@v2024-03-15', source_title: '개인정보 보호법', article: '제17조 제1항', binding: 'mandatory' }],
+    needs_rereview: changesFacts,
+    rereview_reason: changesFacts ? '처음 검토와 다른 사실이 질문에 들어 있습니다.' : null,
   }
 }

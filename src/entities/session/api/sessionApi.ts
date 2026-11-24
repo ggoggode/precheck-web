@@ -89,3 +89,41 @@ export function sendMessage(sessionId: string, message: string, signal?: AbortSi
 export function sendAnswers(sessionId: string, answers: Record<string, string>, signal?: AbortSignal): Promise<SessionStepDto> {
   return postJson(env.sessionApiUrl, `/sessions/${encodeURIComponent(sessionId)}/answers`, { answers }, undefined, signal)
 }
+
+/** 추가 질의응답에서 답변에 쓴 근거 */
+export interface FollowupEvidenceDto {
+  chunk_id: string
+  source_title: string
+  article: string | null
+  /** mandatory | recommended | reference | internal */
+  binding: string
+}
+
+/** POST /sessions/{id}/followups의 응답. 판정은 바꾸지 않고, 판정을 바꿀 새 사실이 있으면 needs_rereview로 알린다 */
+export interface FollowupDto {
+  session_id: string
+  answer: string
+  evidences: FollowupEvidenceDto[]
+  needs_rereview: boolean
+  rereview_reason: string | null
+}
+
+export interface FollowupRequestDto {
+  question: string
+  /** 앞선 질의응답. 2번은 저장하지 않으니 화면이 들고 있다가 보낸다 */
+  history: Array<{ question: string; answer: string }>
+  /** 2번이 재시작돼 세션이 없을 때 쓰는 판정 맥락 (3번 이력에서 채운다) */
+  context: {
+    question: string
+    verdict: string | null
+    issues: Array<{ issue: string; verdict: string | null; reason: string }>
+    actions: string[]
+    /** 판정에 쓴 근거 id. 2번이 kb에서 본문을 다시 가져온다 */
+    evidence_ids: string[]
+  }
+}
+
+/** 판정이 끝난 검토에 추가로 묻는다 */
+export function askFollowup(sessionId: string, body: FollowupRequestDto, signal?: AbortSignal): Promise<FollowupDto> {
+  return postJson(env.sessionApiUrl, `/sessions/${encodeURIComponent(sessionId)}/followups`, body, undefined, signal)
+}

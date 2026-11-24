@@ -9,7 +9,7 @@ PreCheck(개인정보 처리 검토 Agent)의 웹 화면이다. 직원이 사내
 | 서버 | 레포 | 포트 | 프론트 경로 → 부르는 것 |
 | --- | --- | --- | --- |
 | 1번 지식베이스 | precheck-kb | 8000 | `/api/kb` → 문서 목록(`/kb/documents`), 근거 원문(`/kb/chunks/{id}`) |
-| 2번 세션 | precheck-session | 8001 | `/api/session` → 질문, 되묻기 답 |
+| 2번 세션 | precheck-session | 8001 | `/api/session` → 질문, 되묻기 답, 추가 질의응답(`/sessions/{id}/followups`) |
 | 3번 사내 현황·판정 | precheck-action | 8002 | `/api/action` → 이력, 통계, 사내 현황 조회 |
 
 - 점검 흐름은 2번만 부른다. 2번이 1번(`/search`, `/classify`)과 3번(`/review`)을 차례로 부르고 결과를 묶어 돌려준다.
@@ -82,6 +82,8 @@ pnpm test       # vitest. 테스트는 model의 순수 함수 옆에 *.test.ts�
 ### 아직 서버가 없는 데이터
 
 확인 요청, 처리 상태(확인 대기·검토 중·보류·완료), 최종 판정, 담당자 메모, 고친 회신문, 규정 업데이트 읽음 표시, 답을 적다 멈춘 검토(이어서 하기)는 서버 API가 없다. 각 슬라이스의 `api/*Storage.ts`가 브라우저 localStorage에 저장한다 (`shared/lib/local-store.ts`). 화면은 슬라이스 index의 함수만 부르므로, API가 생기면 그 파일 안쪽만 서버 요청으로 바꾼다. 같은 브라우저에서만 보인다.
+
+추가 질의응답(검토 상세의 "궁금한 점 더 물어보기")도 2번이 저장하지 않아 `entities/session/api/followupStorage.ts`가 이 브라우저에 둔다. 질문할 때 앞선 질의응답과 판정 맥락(3번 이력)을 함께 보내므로, 2번이 재시작돼 세션이 없어도 답을 받는다.
 
 로그인도 아직 없다. `entities/user`의 `useCurrentUser`가 개발용 계정을 돌려준다. 직원 기능을 끈 동안은 담당자로 고정되고, 켜면 사이드바에서 담당자·직원을 바꿔 볼 수 있다. 로그인이 붙으면 이 훅 안쪽만 바꾼다.
 

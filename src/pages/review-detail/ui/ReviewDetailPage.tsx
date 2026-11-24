@@ -1,10 +1,11 @@
 import type { ReactNode } from 'react'
-import { Link } from '@tanstack/react-router'
+import { Link, useNavigate } from '@tanstack/react-router'
 import { ArrowLeft } from 'lucide-react'
-import { ConditionsCard, isVerdict, toReplyMessage, useSessionReview, type ReviewDetail } from '@/entities/review'
+import { ConditionsCard, evidenceIdsOf, isVerdict, toReplyMessage, useSessionReview, type ReviewDetail } from '@/entities/review'
 import { requesterOf, useReviewRecord, type ReviewRecord } from '@/entities/review-request'
 import { useCurrentUser } from '@/entities/user'
 import { MemoPanel } from '@/features/add-memo'
+import { FollowupPanel } from '@/features/ask-followup'
 import { MESSENGER_REPLY_KIND, ReplyMessageCard } from '@/features/compose-reply'
 import { ProcessPanel } from '@/features/save-process'
 import { ConfirmRequestPanel } from '@/features/request-confirm'
@@ -73,6 +74,7 @@ interface DetailBodyProps {
 }
 
 function DetailBody({ sessionId, detail, record, isManager, back, loadFailed, onRetry }: DetailBodyProps) {
+  const navigate = useNavigate()
   const entry = detail?.entry
   const aiVerdict = entry?.outcome.kind === 'verdict' ? entry.outcome.verdict : null
   // 이 브라우저에 기록이 없을 때 메모·요청과 함께 새로 만들 내용
@@ -115,6 +117,21 @@ function DetailBody({ sessionId, detail, record, isManager, back, loadFailed, on
             issues: detail.issues,
           })}
           edited={edited[MESSENGER_REPLY_KIND]}
+        />
+      )}
+
+      {/* 판정 결과에 대해 더 묻는다. 판정을 바꿀 새 사실이 나오면 그 내용으로 새 검토를 시작한다 */}
+      {isManager && detail && aiVerdict && (
+        <FollowupPanel
+          sessionId={sessionId}
+          context={{
+            question: seed.question,
+            verdict: aiVerdict,
+            issues: detail.issues.map((issue) => ({ issue: issue.issue, verdict: issue.verdict, reason: issue.reason })),
+            actions: detail.actions.map((action) => action.text),
+            evidence_ids: evidenceIdsOf(detail),
+          }}
+          onRereview={(draft) => navigate({ to: '/', search: { draft } })}
         />
       )}
 
