@@ -14,10 +14,11 @@ import { PageHeader } from '@/shared/ui/page-header'
 import { SectionHeading } from '@/shared/ui/section-heading'
 import { Skeleton } from '@/shared/ui/skeleton'
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/shared/ui/table'
+import { ProcessingSection } from './ProcessingSection'
 
 const percent = (part: number, whole: number) => (whole > 0 ? Math.round((part / whole) * 100) : 0)
 
-/** 담당자용 현황판: 핵심 지표, 판정 통계, 최근 검토, 사내 현황, 규정 업데이트 */
+/** 담당자용 현황판: 핵심 지표, 처리 현황, 판정 통계, 최근 검토, 사내 현황, 규정 업데이트 */
 export function DashboardPage() {
   const { isManager } = useCurrentUser()
   const stats = useIssueStats()
@@ -44,6 +45,8 @@ export function DashboardPage() {
       />
 
       <Kpis stats={stats.data} loading={stats.isPending} />
+
+      <ProcessingSection />
 
       <section aria-labelledby="result-title" className="flex flex-col gap-3">
         <SectionHeading
