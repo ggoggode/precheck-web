@@ -47,10 +47,10 @@ function fromPaused(paused: PausedReview | null) {
 }
 
 /**
- * 검토요청 화면. resumeId가 있으면 멈춘 검토를 이어서 한다.
+ * 검토요청 화면. resumeId가 있으면 멈춘 검토를 이어서 한다. initialDraft가 있으면 입력칸에 넣고 시작한다.
  * 되묻기에 답하는 동안 적은 내용은 바로 저장되므로, 다른 사람에게 물어보고 나중에 돌아와도 된다.
  */
-export function PrecheckPage({ resumeId }: { resumeId?: string }) {
+export function PrecheckPage({ resumeId, initialDraft }: { resumeId?: string; initialDraft?: string }) {
   const { user } = useCurrentUser()
   const start = useStartSession()
   const answer = useAnswerSession()
@@ -59,7 +59,7 @@ export function PrecheckPage({ resumeId }: { resumeId?: string }) {
   // 처음 그릴 때 한 번만 읽는다 (페이지는 resumeId마다 새로 그려진다)
   const [resumed] = useState(() => fromPaused(resumeId ? readPausedReview(resumeId) : null))
 
-  const [draft, setDraft] = useState('')
+  const [draft, setDraft] = useState(initialDraft ?? '')
   // 누가 물어봤는지 (선택). 사내 메신저로 받은 질문이면 적어 둔다
   const [requester, setRequester] = useState(resumed?.requester ?? '')
   const [question, setQuestion] = useState(resumed?.question ?? '')
