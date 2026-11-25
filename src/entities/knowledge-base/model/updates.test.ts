@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import type { DocumentDto } from '../api/knowledgeBaseApi'
-import { buildRegulationFeed, updateKindOf } from './updates'
+import { buildRegulationFeed, newerVersionsSince, updateKindOf, type RegulationUpdate } from './updates'
 
 const doc = (id: string, published: string, status: string, sourceType = 'guide'): DocumentDto => ({
   document_id: id,
@@ -47,5 +47,25 @@ describe('updateKindOf', () => {
       '처분·결정례',
       '처분·결정례',
     ])
+  })
+})
+
+describe('newerVersionsSince', () => {
+  const update = (base: string, publishedDate: string, pending = false): RegulationUpdate => ({
+    id: `${base}@v${publishedDate}`, base, kind: '안내서·지침', title: base, summary: '', meta: '', publishedDate, pending,
+  })
+  const updates = [update('GUIDE_UNIFIED', '2025-07-01'), update('PIPA', '2027-03-01', true), update('QA', '2024-12-01')]
+
+  it('인용한 문서 가운데 검토한 날 뒤에 나온 판만 고른다', () => {
+    expect(newerVersionsSince(new Set(['GUIDE_UNIFIED', 'QA']), '2025-03-10', updates).map((u) => u.base)).toEqual(['GUIDE_UNIFIED'])
+  })
+
+  it('시행 예정 판은 검토 날짜와 상관없이 넣는다', () => {
+    expect(newerVersionsSince(new Set(['PIPA']), '2027-05-01', updates).map((u) => u.base)).toEqual(['PIPA'])
+  })
+
+  it('인용하지 않은 문서나 같은 날 나온 판은 넣지 않는다', () => {
+    expect(newerVersionsSince(new Set(['GUIDE_UNIFIED']), '2025-07-01', updates)).toEqual([])
+    expect(newerVersionsSince(new Set(), '2020-01-01', updates)).toEqual([])
   })
 })

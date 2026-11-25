@@ -87,6 +87,8 @@ pnpm test       # vitest. 테스트는 model의 순수 함수 옆에 *.test.ts�
 
 추가 질의응답(검토 상세의 "궁금한 점 더 물어보기")도 2번이 저장하지 않아 `entities/session/api/followupStorage.ts`가 이 브라우저에 둔다. 질문할 때 앞선 질의응답과 판정 맥락(3번 이력)을 함께 보내므로, 2번이 재시작돼 세션이 없어도 답을 받는다.
 
+검토 상세의 "비슷한 지난 검토"는 3번 이력(최근 200건)에서 같은 업체·하위 업체·쟁점을 다룬 검토를 골라 담당자 최종 판정과 메모를 함께 보여 준다(`pages/review-detail/model/similar.ts`). 지난 검토가 인용한 문서에 그 뒤 새 판이나 시행 예정 판이 있으면 "개정 전 기준"으로 표시한다. 판단 규칙은 규정 업데이트 화면과 같은 `newerVersionsSince`(entities/knowledge-base)를 쓴다.
+
 로그인도 아직 없다. `entities/user`의 `useCurrentUser`가 개발용 계정을 돌려준다. 직원 기능을 끈 동안은 담당자로 고정되고, 켜면 사이드바에서 담당자·직원을 바꿔 볼 수 있다. 로그인이 붙으면 이 훅 안쪽만 바꾼다.
 
 ## 작업 방식

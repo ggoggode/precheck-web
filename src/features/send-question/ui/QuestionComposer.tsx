@@ -43,7 +43,7 @@ export function QuestionComposer({ value, onChange, requester, onRequesterChange
             value={value}
             onChange={(event) => onChange(event.target.value)}
             onKeyDown={onKeyDown}
-            placeholder="궁금한 개인정보 처리 규정을 질문해 주세요. 직원에게 받은 질문을 그대로 붙여 넣어도 돼요. 예) 제휴사에 당첨자 정보를 넘기고 문자도 보내려고요"
+            placeholder="궁금한 개인정보 처리 규정을 질문해 주세요."
             className="min-h-24 w-full resize-none bg-transparent text-base leading-relaxed outline-none placeholder:text-muted-foreground"
           />
           <div className="flex items-center justify-between gap-3 border-t pt-3">

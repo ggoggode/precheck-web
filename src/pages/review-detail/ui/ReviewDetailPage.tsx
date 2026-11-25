@@ -14,6 +14,7 @@ import { LoadError } from '@/shared/ui/load-error'
 import { Skeleton } from '@/shared/ui/skeleton'
 import { ResultTabs } from './ResultTabs'
 import { ReviewSummary } from './ReviewSummary'
+import { SimilarReviews } from './SimilarReviews'
 
 /** 검토 한 건의 상세. 담당자는 AI 판정을 확인하고 처리 상태·최종 판정·메모를 남긴다 (직원 기능을 켜면 직원은 확인을 요청한다) */
 export function ReviewDetailPage({ sessionId }: { sessionId: string }) {
@@ -103,6 +104,9 @@ function DetailBody({ sessionId, detail, record, isManager, back, loadFailed, on
       {detail && shownVerdict && (
         <ConditionsCard verdict={shownVerdict} actions={detail.actions.map((action) => action.text)} issues={detail.issues} missing={detail.missing} />
       )}
+
+      {/* 같은 업체·쟁점의 지난 판정. 최종 판정을 정하기 전에 참고한다 (개정 전 기준이면 표시) */}
+      {isManager && entry && entry.outcome.kind === 'verdict' && <SimilarReviews current={entry} />}
 
       {isManager && <ProcessPanel sessionId={sessionId} seed={seed} process={process} request={request} aiVerdict={aiVerdict} reply={reply} />}
       {!isManager && detail && entry?.outcome.kind === 'verdict' && <ConfirmRequestPanel sessionId={sessionId} seed={seed} request={request} process={process} aiVerdict={aiVerdict} />}

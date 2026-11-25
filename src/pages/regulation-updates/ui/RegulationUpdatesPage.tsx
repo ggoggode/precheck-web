@@ -1,7 +1,7 @@
 import { useMemo, useState } from 'react'
 import { Link } from '@tanstack/react-router'
 import { TriangleAlert } from 'lucide-react'
-import { documentBaseOf, markUpdatesRead, UPDATE_KINDS, useReadUpdates, useRegulationFeed, type RegulationUpdate, type UpcomingDocument, type UpdateKind } from '@/entities/knowledge-base'
+import { documentBaseOf, markUpdatesRead, newerVersionsSince, UPDATE_KINDS, useReadUpdates, useRegulationFeed, type RegulationUpdate, type UpcomingDocument, type UpdateKind } from '@/entities/knowledge-base'
 import { evidenceIdsOf, latestPerSession, useHistory, useHistoryDetails, VerdictBadge, type HistoryEntry } from '@/entities/review'
 import { isOwnedBy, useReviewRecords } from '@/entities/review-request'
 import { useCurrentUser } from '@/entities/user'
@@ -57,7 +57,7 @@ export function RegulationUpdatesPage() {
 
   // 이 문서의 앞 판을 근거로 쓴 검토. 시행 예정이면 모두, 아니면 문서가 나오기 전에 한 검토만
   const impacted = (update: RegulationUpdate) =>
-    entries.filter((entry) => cited.get(entry.sessionId)?.has(update.base) && (update.pending || entry.createdAt.toISOString().slice(0, 10) < update.publishedDate))
+    entries.filter((entry) => newerVersionsSince(cited.get(entry.sessionId) ?? new Set(), entry.createdAt.toISOString().slice(0, 10), [update]).length > 0)
 
   return (
     <div className="flex flex-col gap-6">
