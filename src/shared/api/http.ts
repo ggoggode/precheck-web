@@ -49,6 +49,15 @@ export function getJson<T>(baseUrl: string, path: string, query?: Query, signal?
   return request<T>(buildUrl(baseUrl, path, query), { method: 'GET', signal })
 }
 
+export function putJson<T>(baseUrl: string, path: string, payload: unknown, signal?: AbortSignal): Promise<T> {
+  return request<T>(buildUrl(baseUrl, path), {
+    method: 'PUT',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify(payload),
+    signal,
+  })
+}
+
 export function postJson<T>(baseUrl: string, path: string, payload: unknown, query?: Query, signal?: AbortSignal): Promise<T> {
   return request<T>(buildUrl(baseUrl, path, query), {
     method: 'POST',

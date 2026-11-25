@@ -1,7 +1,7 @@
 import { useRef, useState } from 'react'
 import { Link } from '@tanstack/react-router'
 import { saveDemoReview, useRefreshReviews } from '@/entities/review'
-import { recordReview } from '@/entities/review-request'
+import { useRecordReview } from '@/entities/review-request'
 import {
   discardPausedReview,
   readPausedReview,
@@ -55,6 +55,7 @@ export function PrecheckPage({ resumeId, initialDraft }: { resumeId?: string; in
   const start = useStartSession()
   const answer = useAnswerSession()
   const refreshReviews = useRefreshReviews()
+  const recordReview = useRecordReview()
   const inputRef = useRef<HTMLTextAreaElement>(null)
   // 처음 그릴 때 한 번만 읽는다 (페이지는 resumeId마다 새로 그려진다)
   const [resumed] = useState(() => fromPaused(resumeId ? readPausedReview(resumeId) : null))

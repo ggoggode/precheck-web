@@ -1,6 +1,6 @@
 import { useState } from 'react'
 import { Lock } from 'lucide-react'
-import { addMemo, MEMO_TAGS, type Memo, type MemoTag } from '@/entities/review-request'
+import { MEMO_TAGS, useAddMemo, type Memo, type MemoTag } from '@/entities/review-request'
 import { canSwitchRole, useCurrentUser } from '@/entities/user'
 import { cn } from 'cn'
 import { formatDateTime } from '@/shared/lib/date'
@@ -25,12 +25,13 @@ export function MemoPanel({ sessionId, seed, memos }: MemoPanelProps) {
   const { user } = useCurrentUser()
   const [draft, setDraft] = useState('')
   const [tag, setTag] = useState<MemoTag>('확인 필요')
+  const adding = useAddMemo(sessionId)
 
   function add() {
     const text = draft.trim()
     if (!text) return
-    addMemo(sessionId, seed, user, text, tag)
-    setDraft('')
+    // 저장에 실패하면 적은 글을 지우지 않는다
+    adding.mutate({ seed, by: user, text, tag }, { onSuccess: () => setDraft('') })
   }
 
   return (
@@ -82,9 +83,14 @@ export function MemoPanel({ sessionId, seed, memos }: MemoPanelProps) {
           </button>
         ))}
       </div>
-      <Button variant="outline" onClick={add} disabled={!draft.trim()}>
-        메모 남기기
+      <Button variant="outline" onClick={add} disabled={!draft.trim() || adding.isPending}>
+        {adding.isPending ? '남기는 중…' : '메모 남기기'}
       </Button>
+      {adding.isError && (
+        <p role="alert" className="text-xs text-destructive">
+          메모를 남기지 못했습니다. 판정 서버가 켜져 있는지 확인하고 다시 눌러 주세요.
+        </p>
+      )}
     </aside>
   )
 }
