@@ -10,7 +10,7 @@ PreCheck(개인정보 처리 검토 Agent)의 웹 화면이다. 직원이 사내
 | --- | --- | --- | --- |
 | 1번 지식베이스 | precheck-kb | 8000 | `/api/kb` → 문서 목록(`/kb/documents`), 근거 원문(`/kb/chunks/{id}`) |
 | 2번 세션 | precheck-session | 8001 | `/api/session` → 질문, 되묻기 답, 추가 질의응답(`/sessions/{id}/followups`) |
-| 3번 사내 현황·판정 | precheck-action | 8002 | `/api/action` → 이력, 통계, 사내 현황 조회 |
+| 3번 사내 현황·판정 | precheck-action | 8002 | `/api/action` → 이력, 통계, 사내 현황 조회, 담당자 처리 기록(`/reviews`) 조회·저장 |
 
 - 점검 흐름은 2번만 부른다. 2번이 1번(`/search`, `/classify`)과 3번(`/review`)을 차례로 부르고 결과를 묶어 돌려준다.
 - 한 번에 10초 가까이 걸릴 수 있다. 분류 단계가 평균 5초다.
@@ -81,7 +81,9 @@ pnpm test       # vitest. 테스트는 model의 순수 함수 옆에 *.test.ts�
 
 ### 아직 서버가 없는 데이터
 
-확인 요청, 처리 상태(확인 대기·검토 중·보류·완료), 최종 판정, 담당자 메모, 고친 회신문, 규정 업데이트 읽음 표시, 답을 적다 멈춘 검토(이어서 하기)는 서버 API가 없다. 각 슬라이스의 `api/*Storage.ts`가 브라우저 localStorage에 저장한다 (`shared/lib/local-store.ts`). 화면은 슬라이스 index의 함수만 부르므로, API가 생기면 그 파일 안쪽만 서버 요청으로 바꾼다. 같은 브라우저에서만 보인다.
+처리 상태(답변 대기·검토 중·요청자 확인 중·답변 완료), 최종 판정, 요청자, 담당자 메모는 3번의 `/reviews`에 저장한다 (`entities/review-request`의 `api/requestApi.ts`, `hooks/useReviewMutations.ts`). `useReviewRecords`가 3번의 기록과 이 브라우저의 기록을 세션 id로 합쳐 돌려주고, 합치는 규칙은 `model/request.ts`의 `mergeRecords`에 있다. 데모 검토(`demo_`로 시작하는 세션)의 처리 기록은 서버에 보내지 않고 이 브라우저에만 둔다.
+
+확인 요청(직원 기능), 고친 회신문, 규정 업데이트 읽음 표시, 답을 적다 멈춘 검토(이어서 하기)는 서버 API가 없다. 각 슬라이스의 `api/*Storage.ts`가 브라우저 localStorage에 저장한다 (`shared/lib/local-store.ts`). 화면은 슬라이스 index의 함수만 부르므로, API가 생기면 그 파일 안쪽만 서버 요청으로 바꾼다. 같은 브라우저에서만 보인다.
 
 추가 질의응답(검토 상세의 "궁금한 점 더 물어보기")도 2번이 저장하지 않아 `entities/session/api/followupStorage.ts`가 이 브라우저에 둔다. 질문할 때 앞선 질의응답과 판정 맥락(3번 이력)을 함께 보내므로, 2번이 재시작돼 세션이 없어도 답을 받는다.
 

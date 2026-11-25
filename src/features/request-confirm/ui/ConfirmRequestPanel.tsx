@@ -1,7 +1,7 @@
 import { useState } from 'react'
 import { Check, Send } from 'lucide-react'
 import { VerdictBadge, isVerdict, type Verdict } from '@/entities/review'
-import { DONE_STATUS, INITIAL_STATUS, requestConfirm, type ConfirmRequest, type ProcessState } from '@/entities/review-request'
+import { DONE_STATUS, INITIAL_STATUS, useRequestConfirm, type ConfirmRequest, type ProcessState } from '@/entities/review-request'
 import { useCurrentUser } from '@/entities/user'
 import { cn } from 'cn'
 import { formatDateTime } from '@/shared/lib/date'
@@ -24,6 +24,7 @@ const TRACK = ['요청함', '담당자 확인 중', '확인 완료'] as const
 export function ConfirmRequestPanel({ sessionId, seed, request, process, aiVerdict }: ConfirmRequestPanelProps) {
   const { user } = useCurrentUser()
   const [message, setMessage] = useState('')
+  const requesting = useRequestConfirm(sessionId)
 
   if (!request) {
     const suggested = aiVerdict !== '가능'
@@ -43,10 +44,15 @@ export function ConfirmRequestPanel({ sessionId, seed, request, process, aiVerdi
           담당자에게 남길 말 (선택)
         </label>
         <Textarea id="confirm-message" rows={2} value={message} onChange={(event) => setMessage(event.target.value)} placeholder="예) 이번 주 금요일 발송 예정이에요." className="bg-card" />
-        <Button className="self-start" onClick={() => requestConfirm(sessionId, seed, user, message.trim())}>
+        <Button className="self-start" disabled={requesting.isPending} onClick={() => requesting.mutate({ seed, by: user, message: message.trim() })}>
           <Send data-icon="inline-start" aria-hidden />
           담당자 확인 요청
         </Button>
+        {requesting.isError && (
+          <p role="alert" className="text-sm text-destructive">
+            요청하지 못했습니다. 판정 서버가 켜져 있는지 확인하고 다시 눌러 주세요.
+          </p>
+        )}
       </section>
     )
   }

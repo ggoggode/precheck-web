@@ -1,5 +1,6 @@
-export { addMemo, editDocument, recordReview, requestConfirm, saveProcess } from './api/requestStorage'
-export { useReviewRecord, useReviewRecords } from './hooks/useReviewRecords'
+export { editDocument } from './api/requestStorage'
+export { useAddMemo, useRecordReview, useRequestConfirm, useSaveProcess } from './hooks/useReviewMutations'
+export { useReviewRecord, useReviewRecords, useReviewRecordsError } from './hooks/useReviewRecords'
 export {
   countOpen,
   DONE_STATUS,

@@ -1,12 +1,15 @@
 /**
  * 검토마다 담당자가 남기는 처리 기록. 점검 결과(3번 이력)와 같은 세션 id로 묶인다.
  * 직원이 사내 메신저 등으로 물어본 것을 담당자가 검토하고 답한다. 처리 기록이 없으면 "답변 대기"다.
- * 아직 서버 API가 없어 api/requestStorage.ts가 브라우저에 저장한다.
+ * 처리 상태·최종 판정, 요청자, 메모는 3번(action)의 /reviews에 저장한다 (api/requestApi.ts).
+ * 직원 확인 요청, 고친 문서, 데모 검토의 기록은 서버 API가 없어 api/requestStorage.ts가 브라우저에 저장한다.
  */
+import { parseServerDate } from '@/shared/lib/date'
+import type { MemoDto, ProcessDto, ReviewRecordDto } from '../api/requestApi'
 
 /**
  * 담당자 처리 상태. 요청자 확인 중은 모르는 정보를 요청자에게 다시 물어보고 기다리는 상태다.
- * 상태 이름을 바꾸면 저장된 값과 맞지 않으므로 api/requestStorage.ts의 저장 키 버전도 올린다.
+ * 값은 3번이 저장하는 값과 같다 (3번 app/history/process.py의 ProcessStatus). 이름을 바꾸려면 3번과 함께 바꾼다.
  */
 export const PROCESS_STATUSES = ['답변 대기', '검토 중', '요청자 확인 중', '답변 완료'] as const
 export type ProcessStatus = (typeof PROCESS_STATUSES)[number]
@@ -110,4 +113,61 @@ export function requesterOf(record: ReviewRecord | null | undefined): string | n
 export function finalVerdictOnSave(status: ProcessStatus, chosen: string | null, aiVerdict: string | null): string | null {
   if (chosen) return chosen
   return status === DONE_STATUS ? aiVerdict : null
+}
+
+/** 기록이 없던 세션의 빈 기록 */
+export function blankRecord(sessionId: string, question = '', createdAt = ''): ReviewRecord {
+  return { sessionId, question, createdAt, author: null, verdict: null, demo: false, requester: null, process: null, request: null, memos: [], editedDocuments: {} }
+}
+
+/** 데모 검토는 2번에 닿지 못해 고정 예시로 만든 것이다. 실제 데이터가 아니라 처리 기록을 서버에 보내지 않고 이 브라우저에만 둔다 */
+const DEMO_SESSION_PREFIX = 'demo_'
+
+export function isLocalOnlySession(sessionId: string): boolean {
+  return sessionId.startsWith(DEMO_SESSION_PREFIX)
+}
+
+/** 3번에 저장된 기록에서 화면이 쓰는 부분 */
+export interface ServerRecord {
+  sessionId: string
+  requester: string | null
+  process: ProcessState | null
+  memos: Memo[]
+}
+
+const isProcessStatus = (value: string): value is ProcessStatus => (PROCESS_STATUSES as readonly string[]).includes(value)
+const isMemoTag = (value: string): value is MemoTag => (MEMO_TAGS as readonly string[]).includes(value)
+
+function toProcessState(dto: ProcessDto | null): ProcessState | null {
+  // 모르는 상태 값이면 저장하지 않은 것(답변 대기)으로 본다
+  if (!dto || !isProcessStatus(dto.status)) return null
+  return { status: dto.status, finalVerdict: dto.final_verdict, savedAt: parseServerDate(dto.saved_at).toISOString(), savedBy: dto.saved_by }
+}
+
+export function toMemo(dto: MemoDto): Memo {
+  return { id: String(dto.id), author: dto.author, at: parseServerDate(dto.created_at).toISOString(), text: dto.text, tag: isMemoTag(dto.tag) ? dto.tag : '참고' }
+}
+
+export function toServerRecord(dto: ReviewRecordDto): ServerRecord {
+  return { sessionId: dto.session_id, requester: dto.requester, process: toProcessState(dto.process), memos: dto.memos.map(toMemo) }
+}
+
+/**
+ * 이 브라우저의 기록과 3번의 기록을 세션 id로 합친다.
+ * 처리 상태·메모는 3번 것만 쓴다 (이 브라우저에 남은 예전 값은 쓰지 않는다). 요청자는 3번에 없을 때만 이 브라우저 값을 쓴다.
+ * 데모 검토는 이 브라우저의 기록을 그대로 쓴다.
+ */
+export function mergeRecords(local: Record<string, ReviewRecord>, server: Record<string, ServerRecord>): Record<string, ReviewRecord> {
+  const merged: Record<string, ReviewRecord> = {}
+  for (const sessionId of new Set([...Object.keys(local), ...Object.keys(server)])) {
+    const mine = local[sessionId]
+    if (isLocalOnlySession(sessionId)) {
+      if (mine) merged[sessionId] = mine
+      continue
+    }
+    const saved = server[sessionId]
+    const base = mine ?? blankRecord(sessionId)
+    merged[sessionId] = { ...base, requester: saved?.requester ?? base.requester, process: saved?.process ?? null, memos: saved?.memos ?? [] }
+  }
+  return merged
 }

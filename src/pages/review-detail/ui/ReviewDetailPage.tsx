@@ -2,7 +2,7 @@ import type { ReactNode } from 'react'
 import { Link, useNavigate } from '@tanstack/react-router'
 import { ArrowLeft } from 'lucide-react'
 import { ConditionsCard, evidenceIdsOf, isVerdict, toReplyMessage, useSessionReview, type ReviewDetail } from '@/entities/review'
-import { requesterOf, useReviewRecord, type ReviewRecord } from '@/entities/review-request'
+import { requesterOf, useReviewRecord, useReviewRecordsError, type ReviewRecord } from '@/entities/review-request'
 import { useCurrentUser } from '@/entities/user'
 import { MemoPanel } from '@/features/add-memo'
 import { FollowupPanel } from '@/features/ask-followup'
@@ -87,12 +87,15 @@ function DetailBody({ sessionId, detail, record, isManager, back, loadFailed, on
   const process = record?.process ?? null
   const finalVerdict = isVerdict(process?.finalVerdict) ? process.finalVerdict : null
   const shownVerdict = finalVerdict ?? aiVerdict
+  // 처리 상태·메모는 3번에서 따로 받는다. 받지 못하면 저장된 값이 답변 대기·메모 없음으로 보이므로 알린다
+  const savedRecords = useReviewRecordsError()
 
   return (
     <div className="flex flex-col gap-5">
       {back}
       {demo && <p className="rounded-lg border border-amber-300 bg-amber-50 p-3 text-sm text-amber-950">데모 데이터로 만든 검토입니다. 실제 판정이 아닙니다.</p>}
       {loadFailed && <LoadError what="판정 서버의 기록" hint="이 브라우저에 남은 내용만 보입니다." onRetry={onRetry} />}
+      {!loadFailed && !demo && savedRecords.failed && <LoadError what="저장된 처리 상태와 메모" hint="판정 서버가 켜져 있는지 확인해 주세요." onRetry={savedRecords.retry} />}
 
       <ReviewSummary detail={detail} record={record} />
 

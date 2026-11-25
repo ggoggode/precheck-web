@@ -1,7 +1,7 @@
 import { useState } from 'react'
 import { Check } from 'lucide-react'
 import { VERDICTS, type Verdict } from '@/entities/review'
-import { DONE_STATUS, finalVerdictOnSave, INITIAL_STATUS, PROCESS_STATUSES, saveProcess, type ConfirmRequest, type ProcessState, type ProcessStatus } from '@/entities/review-request'
+import { DONE_STATUS, finalVerdictOnSave, INITIAL_STATUS, PROCESS_STATUSES, useSaveProcess, type ConfirmRequest, type ProcessState, type ProcessStatus } from '@/entities/review-request'
 import { useCurrentUser } from '@/entities/user'
 import { cn } from 'cn'
 import { formatDateTime } from '@/shared/lib/date'
@@ -37,11 +37,15 @@ function ProcessForm({ sessionId, seed, process, request, aiVerdict, reply, noti
   const done = status === DONE_STATUS
   // 확인 요청이 있으면 완료할 때 요청자에게 회신한다
   const replies = done && request !== null
+  const saving = useSaveProcess(sessionId)
 
   function save() {
     const finalVerdict = finalVerdictOnSave(status, chosen || null, aiVerdict)
-    saveProcess(sessionId, seed, { status, finalVerdict, reply: replies ? reply : (request?.reply ?? null) }, user)
-    setNotice(replies ? '답변 완료로 저장하고 요청자에게 회신을 보냈어요' : done ? '답변 완료로 저장했어요' : '처리 상태를 저장했어요')
+    setNotice('')
+    saving.mutate(
+      { seed, status, finalVerdict, reply: replies ? reply : (request?.reply ?? null), by: user },
+      { onSuccess: () => setNotice(replies ? '답변 완료로 저장하고 요청자에게 회신을 보냈어요' : done ? '답변 완료로 저장했어요' : '처리 상태를 저장했어요') },
+    )
   }
 
   return (
@@ -112,11 +116,16 @@ function ProcessForm({ sessionId, seed, process, request, aiVerdict, reply, noti
         </div>
         <div className="ml-auto flex items-center gap-3">
           {dirty && <span className="text-xs text-amber-900">저장하지 않은 변경이 있어요</span>}
-          <Button onClick={save} disabled={!dirty}>
-            {replies ? '답변 완료하고 회신 보내기' : done ? '답변 완료로 저장' : '저장'}
+          <Button onClick={save} disabled={!dirty || saving.isPending}>
+            {saving.isPending ? '저장 중…' : replies ? '답변 완료하고 회신 보내기' : done ? '답변 완료로 저장' : '저장'}
           </Button>
         </div>
       </div>
+      {saving.isError && (
+        <p role="alert" className="text-sm text-destructive">
+          저장하지 못했습니다. 판정 서버가 켜져 있는지 확인하고 다시 저장해 주세요.
+        </p>
+      )}
       {notice && (
         <p role="status" className="flex items-center gap-1.5 text-sm text-emerald-800">
           <Check className="size-4" aria-hidden />
