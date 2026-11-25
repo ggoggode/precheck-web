@@ -88,3 +88,11 @@ export function buildRegulationFeed(docs: DocumentDto[], today: string): Regulat
     .map((doc) => ({ id: doc.document_id, title: doc.title, date: doc.published_date }))
   return { updates, upcoming }
 }
+
+/**
+ * 검토 한 건이 인용한 문서(근거 id의 문서 부분) 가운데, 검토한 날 뒤에 새 판이 나왔거나 시행을 앞둔 판이 있는 업데이트.
+ * 시행 예정 판은 검토 날짜와 상관없이 모두 넣는다. reviewedOn은 "2026-11-22" 꼴로 publishedDate와 같은 꼴이어야 한다.
+ */
+export function newerVersionsSince(citedBases: ReadonlySet<string>, reviewedOn: string, updates: RegulationUpdate[]): RegulationUpdate[] {
+  return updates.filter((update) => citedBases.has(update.base) && (update.pending || reviewedOn < update.publishedDate))
+}
