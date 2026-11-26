@@ -55,7 +55,7 @@ export function PrecheckPage({ resumeId, initialDraft }: { resumeId?: string; in
   const start = useStartSession()
   const answer = useAnswerSession()
   const refreshReviews = useRefreshReviews()
-  const recordReview = useRecordReview()
+  const { recordReview, requesterSave } = useRecordReview()
   const inputRef = useRef<HTMLTextAreaElement>(null)
   // 처음 그릴 때 한 번만 읽는다 (페이지는 resumeId마다 새로 그려진다)
   const [resumed] = useState(() => fromPaused(resumeId ? readPausedReview(resumeId) : null))
@@ -106,6 +106,7 @@ export function PrecheckPage({ resumeId, initialDraft }: { resumeId?: string; in
     setRound(0)
     setStep(null)
     setError(null)
+    requesterSave.reset()
     setStage('reading')
     start.mutate(asked, { onSuccess: (result) => finish(result, asked, {}, 1), onError: fail })
   }
@@ -182,6 +183,18 @@ export function PrecheckPage({ resumeId, initialDraft }: { resumeId?: string; in
         <p role="status" className="rounded-lg bg-accent px-3 py-2 text-sm text-accent-foreground">
           {notice}
         </p>
+      )}
+
+      {/* 판정은 끝났지만 요청자를 3번에 저장하지 못했다. 그대로 두면 다른 PC의 검토함에서 요청자가 비어 보인다 */}
+      {stage === 'done' && requesterSave.failed && requesterOrNull && (
+        <div role="alert" className="flex items-center justify-between gap-4 rounded-lg border border-destructive/30 bg-destructive/5 p-4">
+          <p className="text-sm">
+            요청자({requesterOrNull})를 저장하지 못했습니다. 지금은 이 브라우저에서만 보여요. 판정 서버가 켜져 있는지 확인하고 다시 저장해 주세요.
+          </p>
+          <Button variant="outline" size="sm" onClick={requesterSave.retry} disabled={requesterSave.retrying}>
+            {requesterSave.retrying ? '저장 중…' : '다시 저장'}
+          </Button>
+        </div>
       )}
 
       {stage === 'reading' && <ProgressPanel title="요청을 읽고 판단에 필요한 정보를 확인하고 있어요" />}
