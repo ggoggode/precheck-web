@@ -4,8 +4,8 @@ import { BarChart3, Building2, Inbox, Newspaper, Plus, ShieldCheck } from 'lucid
 import { useUnreadUpdateCount } from '@/entities/knowledge-base'
 import { latestPerSession, useHistory, type HistoryEntry, type Verdict } from '@/entities/review'
 import { countOpen, isOwnedBy, useReviewRecords } from '@/entities/review-request'
-import { canSwitchRole, useCurrentUser } from '@/entities/user'
-import { RoleSwitch } from '@/features/switch-role'
+import { ROLE_LABEL, useCurrentUser } from '@/entities/user'
+import { LogoutButton } from '@/features/logout'
 import { cn } from 'cn'
 
 // 라우터가 현재 주소의 링크에 data-status="active"를 붙인다. 선택된 메뉴 모양은 그 속성으로 잡는다
@@ -112,8 +112,11 @@ export function AppSidebar() {
         </span>
         <span className="flex min-w-0 flex-col gap-0.5">
           <span className="truncate text-sm font-medium">{user.name}</span>
-          {canSwitchRole ? <RoleSwitch /> : <span className="text-xs text-muted-foreground">{user.dept}</span>}
+          <span className="truncate text-xs text-muted-foreground">
+            {user.dept} · {ROLE_LABEL[user.role]}
+          </span>
         </span>
+        <LogoutButton />
       </div>
     </aside>
   )
