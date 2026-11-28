@@ -13,7 +13,7 @@ export function PrecheckHome({ children }: { children: ReactNode }) {
   return (
     <div className="mx-auto flex max-w-3xl flex-col items-center gap-8 pt-[8vh]">
       <Notice />
-      <h1 className="text-center text-3xl font-semibold tracking-tight">개인정보 처리 검토 Agent</h1>
+      <h1 className="text-center text-3xl font-semibold tracking-tight">개인정보 처리 검토 Assistant</h1>
       {children}
       <PausedReviews />
       <PopularReviews />

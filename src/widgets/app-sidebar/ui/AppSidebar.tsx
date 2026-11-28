@@ -61,7 +61,7 @@ export function AppSidebar() {
         <span className="flex size-7 items-center justify-center rounded-lg bg-primary text-primary-foreground">
           <ShieldCheck className="size-4" aria-hidden />
         </span>
-        PreCheck
+        꼬꼬마켓
       </Link>
 
       <Link
