@@ -48,7 +48,7 @@ export interface ProcessState {
 }
 
 /**
- * 직원이 담당자에게 보낸 확인 요청. 직원 기능(VITE_ENABLE_EMPLOYEE_ROLE)을 켰을 때만 생긴다.
+ * 직원이 담당자에게 보낸 확인 요청. 직원은 로그인 계정이 없어 새로 생기지 않고, 저장된 기록에 있으면 보여준다.
  * 처리 상태는 process에 있고, 여기에는 누가 무엇을 요청했는지와 회신만 둔다.
  */
 export interface ConfirmRequest {

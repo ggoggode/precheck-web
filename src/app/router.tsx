@@ -1,19 +1,49 @@
-import { createRootRoute, createRoute, createRouter } from '@tanstack/react-router'
+import { useEffect } from 'react'
+import { createRootRoute, createRoute, createRouter, Outlet, useRouter } from '@tanstack/react-router'
+import { useMe } from '@/entities/user'
 import { DashboardPage } from '@/pages/dashboard'
 import { HistoryPage } from '@/pages/history'
 import { InternalStatusPage } from '@/pages/internal-status'
+import { LoginPage } from '@/pages/login'
 import { PrecheckPage } from '@/pages/precheck'
 import { RegulationUpdatesPage } from '@/pages/regulation-updates'
 import { ReviewDetailPage } from '@/pages/review-detail'
-import { RootLayout } from './RootLayout'
+import { safeRedirect } from '@/shared/lib/redirect'
+import { AuthGate } from './AuthGate'
 
 // 이 파일은 경로를 선언하고 화면을 연결하는 일만 한다.
 // 주소의 값(파라미터, 쿼리스트링)이 필요해지면 여기서 검증해 props로 넘긴다. 화면 컴포넌트는 라우터를 모른다.
 
-const rootRoute = createRootRoute({ component: RootLayout })
+const rootRoute = createRootRoute({ component: Outlet })
+
+const loginRoute = createRoute({
+  getParentRoute: () => rootRoute,
+  path: '/login',
+  validateSearch: (search: Record<string, unknown>): { redirect?: string } =>
+    typeof search.redirect === 'string' && search.redirect ? { redirect: search.redirect } : {},
+  component: function LoginRoute() {
+    const { redirect } = loginRoute.useSearch()
+    const router = useRouter()
+    const me = useMe()
+    const signedIn = Boolean(me.data)
+    // 로그인했으면(방금 했거나 이미 해 둔 경우) 돌아갈 곳으로 한 번 보낸다
+    useEffect(() => {
+      if (signedIn) router.history.replace(safeRedirect(redirect))
+    }, [signedIn, redirect, router])
+    if (signedIn) return null
+    return <LoginPage />
+  },
+})
+
+// 로그인해야 열리는 화면들. 로그인 확인(AuthGate)이 사이드바 레이아웃을 그린다
+const appRoute = createRoute({
+  getParentRoute: () => rootRoute,
+  id: 'app',
+  component: AuthGate,
+})
 
 const precheckRoute = createRoute({
-  getParentRoute: () => rootRoute,
+  getParentRoute: () => appRoute,
   path: '/',
   // ?resume=세션id 면 멈춘 검토를 이어서 한다. ?draft=글 이면 입력칸에 그 글을 넣고 시작한다 (추가 질의응답에서 다시 검토할 때)
   validateSearch: (search: Record<string, unknown>): { resume?: string; draft?: string } => ({
@@ -28,13 +58,13 @@ const precheckRoute = createRoute({
 })
 
 const historyRoute = createRoute({
-  getParentRoute: () => rootRoute,
+  getParentRoute: () => appRoute,
   path: '/history',
   component: HistoryPage,
 })
 
 const reviewDetailRoute = createRoute({
-  getParentRoute: () => rootRoute,
+  getParentRoute: () => appRoute,
   path: '/history/$sessionId',
   component: function ReviewDetailRoute() {
     const { sessionId } = reviewDetailRoute.useParams()
@@ -43,24 +73,27 @@ const reviewDetailRoute = createRoute({
 })
 
 const updatesRoute = createRoute({
-  getParentRoute: () => rootRoute,
+  getParentRoute: () => appRoute,
   path: '/updates',
   component: RegulationUpdatesPage,
 })
 
 const dashboardRoute = createRoute({
-  getParentRoute: () => rootRoute,
+  getParentRoute: () => appRoute,
   path: '/dashboard',
   component: DashboardPage,
 })
 
 const internalStatusRoute = createRoute({
-  getParentRoute: () => rootRoute,
+  getParentRoute: () => appRoute,
   path: '/internal',
   component: InternalStatusPage,
 })
 
-const routeTree = rootRoute.addChildren([precheckRoute, historyRoute, reviewDetailRoute, updatesRoute, dashboardRoute, internalStatusRoute])
+const routeTree = rootRoute.addChildren([
+  loginRoute,
+  appRoute.addChildren([precheckRoute, historyRoute, reviewDetailRoute, updatesRoute, dashboardRoute, internalStatusRoute]),
+])
 
 export const router = createRouter({ routeTree, scrollRestoration: true })
 

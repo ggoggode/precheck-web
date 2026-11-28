@@ -7,11 +7,6 @@ export const env = {
   actionApiUrl: import.meta.env.VITE_ACTION_API_URL ?? '/api/action',
   /** kb: 문서 목록, 근거 원문 */
   kbApiUrl: import.meta.env.VITE_KB_API_URL ?? '/api/kb',
-  /**
-   * 직원 화면(내 검토, 담당자 확인 요청)과 역할 전환을 켤지. 기본은 꺼짐: 담당자 혼자 쓴다.
-   * 로그인과 요청을 저장할 서버 API가 생기면 켠다.
-   */
-  enableEmployeeRole: import.meta.env.VITE_ENABLE_EMPLOYEE_ROLE === 'true',
   /** session에 닿지 않으면 데모 응답으로 흐름을 보여줄지. "false"면 오류만 보여준다 */
   demoFallback: import.meta.env.VITE_DEMO_FALLBACK !== 'false',
 } as const

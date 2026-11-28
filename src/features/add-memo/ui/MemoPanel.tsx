@@ -1,7 +1,7 @@
 import { useState } from 'react'
 import { Lock } from 'lucide-react'
 import { MEMO_TAGS, useAddMemo, type Memo, type MemoTag } from '@/entities/review-request'
-import { canSwitchRole, useCurrentUser } from '@/entities/user'
+import { useCurrentUser } from '@/entities/user'
 import { cn } from 'cn'
 import { formatDateTime } from '@/shared/lib/date'
 import { Badge } from '@/shared/ui/badge'
@@ -42,13 +42,10 @@ export function MemoPanel({ sessionId, seed, memos }: MemoPanelProps) {
         </h2>
         <span className="text-xs text-muted-foreground">{memos.length}개</span>
       </div>
-      {/* 직원 기능을 켰을 때만 의미가 있는 안내 */}
-      {canSwitchRole && (
-        <p className="flex items-center gap-1 text-xs text-muted-foreground">
-          <Lock className="size-3" aria-hidden />
-          직원에게는 보이지 않아요
-        </p>
-      )}
+      <p className="flex items-center gap-1 text-xs text-muted-foreground">
+        <Lock className="size-3" aria-hidden />
+        직원에게는 보이지 않아요
+      </p>
       {memos.length > 0 && (
         <ul className="flex flex-col gap-2">
           {memos.map((memo) => (

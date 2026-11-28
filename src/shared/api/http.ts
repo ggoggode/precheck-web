@@ -28,16 +28,23 @@ function isProxyUnreachable(body: unknown): boolean {
   return typeof body === 'object' && body !== null && (body as { error?: { code?: unknown } }).error?.code === 'PROXY_UNREACHABLE'
 }
 
+/** 로그인이 끝났거나 없을 때(401) 알리는 이벤트. 로그인 화면으로 보내는 쪽이 듣는다 */
+export const AUTH_EXPIRED_EVENT = 'auth:expired'
+
 async function request<T>(url: string, init: RequestInit): Promise<T> {
   let response: Response
   try {
-    response = await fetch(url, init)
+    // 로그인 쿠키를 함께 보낸다 (서버 주소를 따로 적어 다른 주소로 부를 때도)
+    response = await fetch(url, { ...init, credentials: 'include' })
   } catch {
     throw new ApiError(0, '서버에 연결하지 못했습니다.')
   }
   const body: unknown = await response.json().catch(() => null)
   if (isProxyUnreachable(body)) {
     throw new ApiError(0, '서버에 연결하지 못했습니다.')
+  }
+  if (response.status === 401) {
+    window.dispatchEvent(new Event(AUTH_EXPIRED_EVENT))
   }
   if (!response.ok) {
     throw new ApiError(response.status, `요청이 실패했습니다 (${response.status}).`, body)
@@ -66,3 +73,15 @@ export function postJson<T>(baseUrl: string, path: string, payload: unknown, que
     signal,
   })
 }
+
+/** 본문 없이 보내고 응답 본문을 쓰지 않는 POST (로그아웃 등) */
+export async function postNoContent(baseUrl: string, path: string): Promise<void> {
+  let response: Response
+  try {
+    response = await fetch(buildUrl(baseUrl, path), { method: 'POST', credentials: 'include' })
+  } catch {
+    throw new ApiError(0, '서버에 연결하지 못했습니다.')
+  }
+  if (!response.ok) throw new ApiError(response.status, `요청이 실패했습니다 (${response.status}).`)
+}
+
