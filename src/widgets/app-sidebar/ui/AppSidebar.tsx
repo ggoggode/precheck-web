@@ -1,6 +1,6 @@
 import type { ReactNode } from 'react'
 import { Link } from '@tanstack/react-router'
-import { BarChart3, Building2, Inbox, Newspaper, Plus, ShieldCheck } from 'lucide-react'
+import { BarChart3, Building2, Inbox, Newspaper, Plus, ShieldCheck, Users } from 'lucide-react'
 import { useUnreadUpdateCount } from '@/entities/knowledge-base'
 import { latestPerSession, useHistory, type HistoryEntry, type Verdict } from '@/entities/review'
 import { countOpen, isOwnedBy, useReviewRecords } from '@/entities/review-request'
@@ -33,7 +33,7 @@ function CountBadge({ count, label }: { count: number; label: string }) {
   )
 }
 
-function NavItem({ to, icon, children }: { to: '/history' | '/updates' | '/dashboard' | '/internal'; icon: ReactNode; children: ReactNode }) {
+function NavItem({ to, icon, children }: { to: '/history' | '/updates' | '/dashboard' | '/internal' | '/admin/accounts'; icon: ReactNode; children: ReactNode }) {
   return (
     <Link to={to} className={ITEM_CLASS}>
       {icon}
@@ -44,7 +44,7 @@ function NavItem({ to, icon, children }: { to: '/history' | '/updates' | '/dashb
 
 /** 왼쪽 사이드바. 화면을 내려도 따라온다 */
 export function AppSidebar() {
-  const { user, isManager } = useCurrentUser()
+  const { user, isManager, isAdmin } = useCurrentUser()
   const unreadUpdates = useUnreadUpdateCount()
   const records = useReviewRecords()
   const history = useHistory()
@@ -92,6 +92,15 @@ export function AppSidebar() {
           </>
         )}
       </nav>
+
+      {isAdmin && (
+        <nav aria-label="관리 메뉴" className="flex flex-col gap-0.5">
+          <span className="px-3 pb-1 text-xs font-medium text-muted-foreground">관리</span>
+          <NavItem to="/admin/accounts" icon={<Users className="size-4" aria-hidden />}>
+            계정 관리
+          </NavItem>
+        </nav>
+      )}
 
       {recent.length > 0 && (
         <div className="flex min-h-0 flex-col gap-1">

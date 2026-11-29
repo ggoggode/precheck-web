@@ -10,7 +10,7 @@ PreCheck(개인정보 처리 검토 Assistant)의 웹 화면이다. 직원이 �
 | --- | --- | --- | --- |
 | 1번 지식베이스 | precheck-kb | 8000 | `/api/kb` → 문서 목록(`/kb/documents`), 근거 원문(`/kb/chunks/{id}`) |
 | 2번 세션 | precheck-session | 8001 | `/api/session` → 질문, 되묻기 답, 추가 질의응답(`/sessions/{id}/followups`) |
-| 3번 사내 현황·판정 | precheck-action | 8002 | `/api/action` → 이력, 통계, 사내 현황 조회, 담당자 처리 기록(`/reviews`) 조회·저장 |
+| 3번 사내 현황·판정 | precheck-action | 8002 | `/api/action` → 이력, 통계, 사내 현황 조회·수정(`/internal`)과 변경 이력, 담당자 처리 기록(`/reviews`) 조회·저장, 로그인(`/auth`), 계정 관리(`/admin/users`) |
 
 - 점검 흐름은 2번만 부른다. 2번이 1번(`/search`, `/classify`)과 3번(`/review`)을 차례로 부르고 결과를 묶어 돌려준다.
 - 한 번에 10초 가까이 걸릴 수 있다. 분류 단계가 평균 5초다.
@@ -44,7 +44,7 @@ pnpm test       # vitest. 테스트는 model의 순수 함수 옆에 *.test.ts�
 | 레이어 | 두는 것 | 이 프로젝트의 예 |
 | --- | --- | --- |
 | app | 앱 시작과 조립 | 라우터, 전역 Provider |
-| pages | URL 하나에 대응하는 화면 | 검토요청, 검토함, 검토 상세, 규정 업데이트, 대시보드, 사내 현황 |
+| pages | URL 하나에 대응하는 화면 | 검토요청, 검토함, 검토 상세, 규정 업데이트, 대시보드, 사내 현황, 계정 관리(관리자) |
 | widgets | 여러 페이지가 통째로 쓰는 큰 UI | 사이드바 |
 | features | 사용자의 행동 하나 | 질문 보내기, 되묻기에 답하기, 확인 요청하기, 처리 저장하기, 메모 남기기, 회신문 고치기 |
 | entities | 업무에 나오는 대상과 그 데이터 | 점검 세션(session), 판정 이력(review), 근거·문서(knowledge-base), 검토 요청(review-request), 사내 현황(internal-status), 사용자(user) |

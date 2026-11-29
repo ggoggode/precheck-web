@@ -1,6 +1,7 @@
 import { useEffect } from 'react'
 import { createRootRoute, createRoute, createRouter, Outlet, useRouter } from '@tanstack/react-router'
 import { useMe } from '@/entities/user'
+import { AccountsPage } from '@/pages/accounts'
 import { DashboardPage } from '@/pages/dashboard'
 import { HistoryPage } from '@/pages/history'
 import { InternalStatusPage } from '@/pages/internal-status'
@@ -90,9 +91,16 @@ const internalStatusRoute = createRoute({
   component: InternalStatusPage,
 })
 
+// 관리자 전용. 담당자가 주소로 직접 들어오면 화면이 안내 문구를 보여주고, API도 403으로 막는다
+const accountsRoute = createRoute({
+  getParentRoute: () => appRoute,
+  path: '/admin/accounts',
+  component: AccountsPage,
+})
+
 const routeTree = rootRoute.addChildren([
   loginRoute,
-  appRoute.addChildren([precheckRoute, historyRoute, reviewDetailRoute, updatesRoute, dashboardRoute, internalStatusRoute]),
+  appRoute.addChildren([precheckRoute, historyRoute, reviewDetailRoute, updatesRoute, dashboardRoute, internalStatusRoute, accountsRoute]),
 ])
 
 export const router = createRouter({ routeTree, scrollRestoration: true })

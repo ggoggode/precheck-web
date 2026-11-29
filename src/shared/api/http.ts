@@ -65,6 +65,27 @@ export function putJson<T>(baseUrl: string, path: string, payload: unknown, sign
   })
 }
 
+export function patchJson<T>(baseUrl: string, path: string, payload: unknown, signal?: AbortSignal): Promise<T> {
+  return request<T>(buildUrl(baseUrl, path), {
+    method: 'PATCH',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify(payload),
+    signal,
+  })
+}
+
+/** 응답 본문을 쓰지 않는 DELETE */
+export async function deleteResource(baseUrl: string, path: string): Promise<void> {
+  await request<null>(buildUrl(baseUrl, path), { method: 'DELETE' })
+}
+
+/** 서버가 오류와 함께 준 안내 문장({"detail": "..."}). 없으면 null */
+export function serverDetail(error: unknown): string | null {
+  if (!(error instanceof ApiError)) return null
+  const detail = (error.body as { detail?: unknown } | null)?.detail
+  return typeof detail === 'string' && detail ? detail : null
+}
+
 export function postJson<T>(baseUrl: string, path: string, payload: unknown, query?: Query, signal?: AbortSignal): Promise<T> {
   return request<T>(buildUrl(baseUrl, path, query), {
     method: 'POST',
