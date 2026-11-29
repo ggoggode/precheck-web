@@ -1,2 +1,35 @@
 export { useMarketingConsents, usePartners, useVendors } from './hooks/useInternalStatus'
-export { PERMISSION_LABEL, type ConsentChannel, type Partner, type Permission, type Vendor } from './model/internal'
+export {
+  useAddSubcontractor,
+  useCreateVendor,
+  useInternalChanges,
+  useRemoveSubcontractor,
+  useUpdateSubcontractor,
+  useUpdateVendor,
+} from './hooks/useVendorMutations'
+export { PERMISSION_LABEL, type ConsentChannel, type Partner, type Permission, type Subcontractor, type Vendor } from './model/internal'
+export {
+  EMPTY_SUBCONTRACTOR_DRAFT,
+  EMPTY_VENDOR_DRAFT,
+  hasContract,
+  RE_ENTRUSTMENT_HINT,
+  RE_ENTRUSTMENT_OPTIONS,
+  STORAGE_OPTIONS,
+  subcontractorPatchBody,
+  toSubcontractorDraft,
+  toVendorDraft,
+  validateSubcontractorDraft,
+  validateVendorDraft,
+  VENDOR_STATUS_HINT,
+  VENDOR_STATUS_OPTIONS,
+  vendorPatchBody,
+  type ChangeAction,
+  type InternalChange,
+  type ReEntrustment,
+  type StorageLocation,
+  type SubcontractorDraft,
+  type SubcontractorDraftErrors,
+  type VendorDraft,
+  type VendorDraftErrors,
+  type VendorStatus,
+} from './model/vendorEdit'

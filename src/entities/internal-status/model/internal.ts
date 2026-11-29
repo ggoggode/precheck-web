@@ -1,4 +1,4 @@
-import type { ConsentChannelDto, PartnerDto, VendorDto } from '../api/internalApi'
+import type { ConsentChannelDto, PartnerDto, SubcontractorDto, VendorDto } from '../api/internalApi'
 
 /** 계약 조건 하나: 허용/불가/모름 */
 export type Permission = 'allowed' | 'denied' | 'unknown'
@@ -18,6 +18,23 @@ export interface Vendor {
   overseasTransfer: Permission
   aiTraining: Permission
   subcontractors: string[]
+  /** 맡긴 개인정보 항목 */
+  dataItems: string[]
+  /** 계약서 조항 번호. 없으면 null */
+  clauseRef: string | null
+  /** 처리방침에 수탁자로 공개됐는지 */
+  disclosed: boolean
+  subcontractorDetails: Subcontractor[]
+}
+
+export interface Subcontractor {
+  name: string
+  service: string
+  storageLocation: string
+  /** 위탁자(당사) 동의일 "YYYY-MM-DD". 동의 전이면 null */
+  consentedAt: string | null
+  /** 처리방침에 재수탁자로 공개됐는지 */
+  disclosed: boolean
 }
 
 export interface Partner {
@@ -40,6 +57,10 @@ function toPermission(value: boolean | null): Permission {
   return value ? 'allowed' : 'denied'
 }
 
+export function toSubcontractor(dto: SubcontractorDto): Subcontractor {
+  return { name: dto.name, service: dto.service, storageLocation: dto.storage_location, consentedAt: dto.consented_at, disclosed: dto.disclosed }
+}
+
 export function toVendor(dto: VendorDto): Vendor {
   return {
     name: dto.name,
@@ -50,6 +71,10 @@ export function toVendor(dto: VendorDto): Vendor {
     overseasTransfer: toPermission(dto.overseas_transfer_allowed),
     aiTraining: toPermission(dto.ai_training_allowed),
     subcontractors: dto.subcontractors,
+    dataItems: dto.data_items ?? [],
+    clauseRef: dto.clause_ref ?? null,
+    disclosed: dto.disclosed ?? false,
+    subcontractorDetails: (dto.subcontractor_details ?? []).map(toSubcontractor),
   }
 }
 
