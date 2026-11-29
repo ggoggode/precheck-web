@@ -1,11 +1,18 @@
+import { useState } from 'react'
+import { Pencil, Plus } from 'lucide-react'
 import { PERMISSION_LABEL, useMarketingConsents, usePartners, useVendors, type Permission } from '@/entities/internal-status'
+import { useCurrentUser } from '@/entities/user'
 import { cn } from 'cn'
 import { Badge } from '@/shared/ui/badge'
+import { Button } from '@/shared/ui/button'
 import { LoadError } from '@/shared/ui/load-error'
 import { PageHeader } from '@/shared/ui/page-header'
 import { SectionHeading } from '@/shared/ui/section-heading'
 import { Skeleton } from '@/shared/ui/skeleton'
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/shared/ui/table'
+import { ChangeHistorySection } from './ChangeHistorySection'
+import { SubcontractorsModal } from './SubcontractorsModal'
+import { VendorEditModal } from './VendorEditModal'
 
 const PERMISSION_CLASS: Record<Permission, string> = {
   allowed: 'bg-emerald-100 text-emerald-800',
@@ -20,15 +27,33 @@ function PermissionBadge({ value }: { value: Permission }) {
   return <Badge className={PERMISSION_CLASS[value]}>{PERMISSION_LABEL[value]}</Badge>
 }
 
-/** 판정에 쓰이는 사내 현황: 수탁사와 계약 조건, 입점 판매자, 수집 경로별 마케팅 동의 */
+/** 어떤 창이 열려 있는지. 수탁사는 이름으로 기억해, 목록을 다시 받아도 최신 값을 보여준다 */
+type Open = { kind: 'create' } | { kind: 'edit'; name: string } | { kind: 'subs'; name: string } | null
+
+/** 판정에 쓰이는 사내 현황: 수탁사와 계약 조건, 입점 판매자, 수집 경로별 마케팅 동의. 수탁사와 재수탁사는 여기서 고친다 */
 export function InternalStatusPage() {
+  const { isAdmin } = useCurrentUser()
   const vendors = useVendors()
   const partners = usePartners()
   const consents = useMarketingConsents()
+  const [open, setOpen] = useState<Open>(null)
+  const [notice, setNotice] = useState<string | null>(null)
+  const rows = vendors.data ?? []
+  const target = open && open.kind !== 'create' ? (rows.find((row) => row.name === open.name) ?? null) : null
+  const show = (next: Open) => {
+    setNotice(null)
+    setOpen(next)
+  }
 
   return (
     <div className="flex flex-col gap-8">
-      <PageHeader title="사내 현황" description="판정할 때 대조하는 수탁사 계약, 입점 판매자, 동의 현황입니다." />
+      <PageHeader title="사내 현황" description="판정할 때 대조하는 수탁사 계약, 입점 판매자, 동의 현황입니다. 수탁사를 고치면 다음 검토부터 판정에 반영됩니다." />
+
+      {notice && (
+        <p role="status" className="rounded-lg bg-accent px-3 py-2 text-sm text-accent-foreground">
+          {notice}
+        </p>
+      )}
 
       <section aria-labelledby="vendor-title" className="flex flex-col gap-3">
         <SectionHeading
@@ -36,6 +61,12 @@ export function InternalStatusPage() {
           title="수탁사"
           count={vendors.data && `${vendors.data.length}곳`}
           hint={<p>위탁 계약에 적힌 조건입니다. 재위탁·국외 이전·AI 학습 판정이 이 값을 씁니다.</p>}
+          action={
+            <Button size="sm" onClick={() => show({ kind: 'create' })} disabled={!vendors.data}>
+              <Plus data-icon="inline-start" aria-hidden />
+              수탁사 추가
+            </Button>
+          }
         />
         {vendors.isPending && <Skeleton className="h-48 w-full" />}
         {vendors.isError && <LoadError what="수탁사 목록" hint={SERVER_HINT} onRetry={() => vendors.refetch()} />}
@@ -49,7 +80,9 @@ export function InternalStatusPage() {
                 <TableHead>재위탁</TableHead>
                 <TableHead>국외 이전</TableHead>
                 <TableHead>AI 학습</TableHead>
+                <TableHead>처리방침</TableHead>
                 <TableHead>재수탁 업체</TableHead>
+                <TableHead className="text-right">관리</TableHead>
               </TableRow>
             </TableHeader>
             <TableBody>
@@ -72,7 +105,25 @@ export function InternalStatusPage() {
                   <TableCell>
                     <PermissionBadge value={vendor.aiTraining} />
                   </TableCell>
-                  <TableCell className="whitespace-normal">{vendor.subcontractors.length > 0 ? vendor.subcontractors.join(', ') : <span className="text-muted-foreground">없음</span>}</TableCell>
+                  <TableCell>{vendor.disclosed ? '공개' : <Badge variant="outline">미공개</Badge>}</TableCell>
+                  <TableCell className="whitespace-normal">
+                    <button
+                      type="button"
+                      onClick={() => show({ kind: 'subs', name: vendor.name })}
+                      aria-label={`${vendor.name} 재수탁사 관리`}
+                      className="rounded text-left underline-offset-4 hover:underline focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
+                    >
+                      {vendor.subcontractors.length > 0 ? vendor.subcontractors.join(', ') : <span className="text-muted-foreground">없음 · 추가</span>}
+                    </button>
+                  </TableCell>
+                  <TableCell>
+                    <div className="flex justify-end">
+                      <Button variant="outline" size="sm" onClick={() => show({ kind: 'edit', name: vendor.name })} aria-label={`${vendor.name} 수정`}>
+                        <Pencil data-icon="inline-start" aria-hidden />
+                        수정
+                      </Button>
+                    </div>
+                  </TableCell>
                 </TableRow>
               ))}
             </TableBody>
@@ -123,6 +174,16 @@ export function InternalStatusPage() {
           )}
         </section>
       </div>
+
+      {isAdmin && <ChangeHistorySection />}
+
+      {open?.kind === 'create' && (
+        <VendorEditModal vendor={null} existingNames={rows.map((row) => row.name)} onClose={() => setOpen(null)} onDone={(message) => { setOpen(null); setNotice(message) }} />
+      )}
+      {open?.kind === 'edit' && target && (
+        <VendorEditModal vendor={target} existingNames={[]} onClose={() => setOpen(null)} onDone={(message) => { setOpen(null); setNotice(message) }} />
+      )}
+      {open?.kind === 'subs' && target && <SubcontractorsModal vendor={target} onClose={() => setOpen(null)} />}
     </div>
   )
 }
