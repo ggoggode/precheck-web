@@ -1,6 +1,6 @@
 import type { ReactNode } from 'react'
 import { Link } from '@tanstack/react-router'
-import { BarChart3, Building2, Inbox, Newspaper, Plus, ShieldCheck, Users } from 'lucide-react'
+import { BarChart3, Building2, Inbox, Newspaper, Plus, Users } from 'lucide-react'
 import { useUnreadUpdateCount } from '@/entities/knowledge-base'
 import { latestPerSession, useHistory, type HistoryEntry, type Verdict } from '@/entities/review'
 import { countOpen, isOwnedBy, useReviewRecords } from '@/entities/review-request'
@@ -57,10 +57,7 @@ export function AppSidebar() {
 
   return (
     <aside aria-label="사이드바" className="sticky top-0 flex h-svh w-60 shrink-0 flex-col gap-5 border-r bg-sidebar px-3 py-5">
-      <Link to="/" className="flex items-center gap-2 px-2 text-base font-semibold">
-        <span className="flex size-7 items-center justify-center rounded-lg bg-primary text-primary-foreground">
-          <ShieldCheck className="size-4" aria-hidden />
-        </span>
+      <Link to="/" className="rounded px-2 text-lg font-bold tracking-tight text-primary focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none">
         꼬꼬마켓
       </Link>
 

@@ -96,7 +96,7 @@ function DetailBody({ sessionId, detail, record, isManager, back, loadFailed, on
       {back}
       {demo && <p className="rounded-lg border border-amber-300 bg-amber-50 p-3 text-sm text-amber-950">데모 데이터로 만든 검토입니다. 실제 판정이 아닙니다.</p>}
       {loadFailed && <LoadError what="판정 서버의 기록" hint="이 브라우저에 남은 내용만 보입니다." onRetry={onRetry} />}
-      {!loadFailed && !demo && savedRecords.failed && <LoadError what="저장된 처리 상태와 메모" hint="판정 서버가 켜져 있는지 확인해 주세요." onRetry={savedRecords.retry} />}
+      {!loadFailed && !demo && savedRecords.failed && <LoadError what="저장된 검토 상태와 메모" hint="판정 서버가 켜져 있는지 확인해 주세요." onRetry={savedRecords.retry} />}
 
       <ReviewSummary detail={detail} record={record} />
 
@@ -105,27 +105,15 @@ function DetailBody({ sessionId, detail, record, isManager, back, loadFailed, on
         <ConditionsCard verdict={shownVerdict} actions={detail.actions.map((action) => action.text)} issues={detail.issues} missing={detail.missing} />
       )}
 
+      {/* 검토 결과를 먼저 다 읽는다: 쟁점별 판정, 회신문, 근거, 확정 조건 */}
+      {detail ? (
+        <ResultTabs sessionId={sessionId} detail={detail} seed={seed} edited={edited} canEdit={isManager} />
+      ) : (
+        <p className="rounded-xl border border-dashed p-6 text-sm text-muted-foreground">판정 서버에 이 검토의 판정 내용이 없습니다. 사내 판정 연동이 꺼져 있었거나 서버에 닿지 못했을 수 있습니다.</p>
+      )}
+
       {/* 같은 업체·쟁점의 지난 판정. 최종 판정을 정하기 전에 참고한다 (개정 전 기준이면 표시) */}
       {isManager && entry && entry.outcome.kind === 'verdict' && <SimilarReviews current={entry} />}
-
-      {isManager && <ProcessPanel sessionId={sessionId} seed={seed} process={process} request={request} aiVerdict={aiVerdict} reply={reply} />}
-      {!isManager && detail && entry?.outcome.kind === 'verdict' && <ConfirmRequestPanel sessionId={sessionId} seed={seed} request={request} process={process} aiVerdict={aiVerdict} />}
-
-      {/* 사내 메신저로 물어본 요청자에게 보낼 답변 (담당자) */}
-      {isManager && detail && shownVerdict && (
-        <ReplyMessageCard
-          sessionId={sessionId}
-          seed={seed}
-          draft={toReplyMessage({
-            requester: requesterOf(record),
-            question: seed.question,
-            verdict: shownVerdict,
-            actions: detail.actions.map((action) => action.text),
-            issues: detail.issues,
-          })}
-          edited={edited[MESSENGER_REPLY_KIND]}
-        />
-      )}
 
       {/* 판정 결과에 대해 더 묻는다. 판정을 바꿀 새 사실이 나오면 그 내용으로 새 검토를 시작한다 */}
       {isManager && detail && aiVerdict && (
@@ -142,14 +130,32 @@ function DetailBody({ sessionId, detail, record, isManager, back, loadFailed, on
         />
       )}
 
-      <div className={isManager ? 'grid items-start gap-5 lg:grid-cols-[minmax(0,1fr)_18rem]' : 'flex flex-col'}>
-        {detail ? (
-          <ResultTabs sessionId={sessionId} detail={detail} seed={seed} edited={edited} canEdit={isManager} />
-        ) : (
-          <p className="rounded-xl border border-dashed p-6 text-sm text-muted-foreground">판정 서버에 이 검토의 판정 내용이 없습니다. 사내 판정 연동이 꺼져 있었거나 서버에 닿지 못했을 수 있습니다.</p>
-        )}
-        {isManager && <MemoPanel sessionId={sessionId} seed={seed} memos={record?.memos ?? []} />}
-      </div>
+      {!isManager && detail && entry?.outcome.kind === 'verdict' && <ConfirmRequestPanel sessionId={sessionId} seed={seed} request={request} process={process} aiVerdict={aiVerdict} />}
+
+      {/* 결과를 다 본 뒤 마지막에 담당자가 적는 것: 담당자 확인(검토 상태·최종 판정) → 메신저 답변, 옆에 메모 */}
+      {isManager && (
+        <div className="grid items-start gap-5 lg:grid-cols-[minmax(0,1fr)_18rem]">
+          <div className="flex min-w-0 flex-col gap-5">
+            <ProcessPanel sessionId={sessionId} seed={seed} process={process} request={request} aiVerdict={aiVerdict} reply={reply} />
+            {/* 사내 메신저로 물어본 요청자에게 보낼 답변. 최종 판정 기준으로 초안을 만든다 */}
+            {detail && shownVerdict && (
+              <ReplyMessageCard
+                sessionId={sessionId}
+                seed={seed}
+                draft={toReplyMessage({
+                  requester: requesterOf(record),
+                  question: seed.question,
+                  verdict: shownVerdict,
+                  actions: detail.actions.map((action) => action.text),
+                  issues: detail.issues,
+                })}
+                edited={edited[MESSENGER_REPLY_KIND]}
+              />
+            )}
+          </div>
+          <MemoPanel sessionId={sessionId} seed={seed} memos={record?.memos ?? []} />
+        </div>
+      )}
     </div>
   )
 }

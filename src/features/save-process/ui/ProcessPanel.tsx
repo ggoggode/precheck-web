@@ -44,7 +44,7 @@ function ProcessForm({ sessionId, seed, process, request, aiVerdict, reply, noti
     setNotice('')
     saving.mutate(
       { seed, status, finalVerdict, reply: replies ? reply : (request?.reply ?? null), by: user },
-      { onSuccess: () => setNotice(replies ? '답변 완료로 저장하고 요청자에게 회신을 보냈어요' : done ? '답변 완료로 저장했어요' : '처리 상태를 저장했어요') },
+      { onSuccess: () => setNotice(replies ? '답변 완료로 저장하고 요청자에게 회신을 보냈어요' : done ? '답변 완료로 저장했어요' : '검토 상태를 저장했어요') },
     )
   }
 
@@ -70,7 +70,7 @@ function ProcessForm({ sessionId, seed, process, request, aiVerdict, reply, noti
       <div className="flex flex-wrap items-end gap-4">
         <div className="flex flex-col gap-1.5">
           <span id="status-label" className="text-xs font-medium text-muted-foreground">
-            처리 상태
+            검토 상태
           </span>
           <div role="radiogroup" aria-labelledby="status-label" className="inline-flex rounded-lg border bg-card p-0.5">
             {PROCESS_STATUSES.map((value) => (

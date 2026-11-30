@@ -85,7 +85,7 @@ export const INBOX_FILTERS = ['open', 'done', 'all'] as const
 export type InboxFilter = (typeof INBOX_FILTERS)[number]
 
 export const FILTER_LABEL: Record<'manager' | 'employee', Record<InboxFilter, string>> = {
-  manager: { open: '처리 필요', done: '답변 완료', all: '전체' },
+  manager: { open: '답변 필요', done: '답변 완료', all: '전체' },
   employee: { open: '확인 중', done: '확인 완료', all: '전체' },
 }
 

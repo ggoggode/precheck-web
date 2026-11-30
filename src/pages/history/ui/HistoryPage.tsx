@@ -47,7 +47,7 @@ export function HistoryPage() {
     <div className="flex flex-col gap-6">
       <PageHeader
         title={isManager ? '검토함' : '내 검토'}
-        description={isManager ? '모든 검토가 여기에 모입니다. AI 판정을 확인하고 처리 상태와 최종 판정을 남겨 주세요.' : '내가 검토한 건과 담당자에게 확인을 요청한 건입니다.'}
+        description={isManager ? '모든 검토가 여기에 모입니다. AI 판정을 확인하고 검토 상태와 최종 판정을 남겨 주세요.' : '내가 검토한 건과 담당자에게 확인을 요청한 건입니다.'}
         action={
           <Button asChild>
             <Link to="/">
