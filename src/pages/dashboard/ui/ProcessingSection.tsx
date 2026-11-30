@@ -25,18 +25,18 @@ export function ProcessingSection() {
     <section aria-labelledby="processing-title" className="flex flex-col gap-3">
       <SectionHeading
         id="processing-title"
-        title="처리 현황"
+        title="검토 현황"
         count={summary && `최근 검토 ${summary.total}건`}
         hint={
           <>
-            <p>담당자가 저장한 처리 상태로 센 현황입니다. 처리 상태를 저장하지 않은 검토는 답변 대기로 셉니다.</p>
+            <p>담당자가 저장한 검토 상태로 센 현황입니다. 검토 상태를 저장하지 않은 검토는 답변 대기로 셉니다.</p>
             <p>답변까지 걸린 시간은 검토를 시작한 때부터 답변 완료로 저장한 때까지입니다.</p>
             <p>요청 부서는 요청자 칸의 첫 단어입니다 (예: 마케팅팀 홍길동 → 마케팅팀).</p>
           </>
         }
       />
       {history.isPending && <Skeleton className="h-48 w-full" />}
-      {history.isError && <LoadError what="처리 현황" hint="판정 서버가 켜져 있는지 확인해 주세요." onRetry={() => history.refetch()} />}
+      {history.isError && <LoadError what="검토 현황" hint="판정 서버가 켜져 있는지 확인해 주세요." onRetry={() => history.refetch()} />}
       {summary &&
         (summary.total === 0 ? (
           <p className="text-sm text-muted-foreground">아직 검토가 없습니다.</p>
@@ -75,7 +75,7 @@ function StatusCard({ rows, total }: { rows: StatusCount[]; total: number }) {
   return (
     <Card size="sm">
       <CardHeader>
-        <CardTitle className="text-muted-foreground">처리 상태</CardTitle>
+        <CardTitle className="text-muted-foreground">검토 상태</CardTitle>
       </CardHeader>
       <CardContent>
         <ul className="flex flex-col gap-2.5">
@@ -128,7 +128,7 @@ function DeptCard({ rows, noRequester }: { rows: DeptCount[]; noRequester: numbe
         ) : (
           <ul className="flex flex-col gap-2.5">
             {rows.map((row) => (
-              <BarRow key={row.dept} label={row.dept} value={row.total} max={max} note={row.open > 0 ? `처리 필요 ${row.open}` : undefined} />
+              <BarRow key={row.dept} label={row.dept} value={row.total} max={max} note={row.open > 0 ? `답변 필요 ${row.open}` : undefined} />
             ))}
           </ul>
         )}

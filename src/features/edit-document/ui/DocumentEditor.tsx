@@ -19,7 +19,7 @@ export function DocumentEditor({ sessionId, seed, documents, edited }: DocumentE
   if (documents.length === 0) return <p className="text-sm text-muted-foreground">이 검토에는 만들어진 문서가 없습니다.</p>
   return (
     <div className="flex flex-col gap-3">
-      <p className="text-xs text-muted-foreground">고친 내용은 바로 저장됩니다. 처리에서 '완료하고 회신 보내기'를 누르면 내부 회신문이 요청자에게 전달됩니다.</p>
+      <p className="text-xs text-muted-foreground">고친 내용은 바로 저장됩니다. 담당자 확인에서 '답변 완료하고 회신 보내기'를 누르면 내부 회신문이 요청자에게 전달됩니다.</p>
       <Tabs defaultValue={documents[0].kind}>
         <TabsList>
           {documents.map((doc) => (
