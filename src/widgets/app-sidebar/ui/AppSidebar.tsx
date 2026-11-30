@@ -1,6 +1,6 @@
 import type { ReactNode } from 'react'
 import { Link } from '@tanstack/react-router'
-import { BarChart3, Building2, Inbox, Newspaper, Plus, Users } from 'lucide-react'
+import { BarChart3, BookCheck, Building2, Inbox, Newspaper, Plus, Users } from 'lucide-react'
 import { useUnreadUpdateCount } from '@/entities/knowledge-base'
 import { latestPerSession, useHistory, type HistoryEntry, type Verdict } from '@/entities/review'
 import { countOpen, isOwnedBy, useReviewRecords } from '@/entities/review-request'
@@ -33,7 +33,7 @@ function CountBadge({ count, label }: { count: number; label: string }) {
   )
 }
 
-function NavItem({ to, icon, children }: { to: '/history' | '/updates' | '/dashboard' | '/internal' | '/admin/accounts'; icon: ReactNode; children: ReactNode }) {
+function NavItem({ to, icon, children }: { to: '/history' | '/updates' | '/dashboard' | '/internal' | '/admin/accounts' | '/admin/laws'; icon: ReactNode; children: ReactNode }) {
   return (
     <Link to={to} className={ITEM_CLASS}>
       {icon}
@@ -83,9 +83,12 @@ export function AppSidebar() {
             <NavItem to="/dashboard" icon={<BarChart3 className="size-4" aria-hidden />}>
               대시보드
             </NavItem>
-            <NavItem to="/internal" icon={<Building2 className="size-4" aria-hidden />}>
-              사내 현황
-            </NavItem>
+            {/* 관리자는 같은 화면을 아래 '관리 > 사내 현황 관리'에서 연다 (수정은 관리자만) */}
+            {!isAdmin && (
+              <NavItem to="/internal" icon={<Building2 className="size-4" aria-hidden />}>
+                사내 현황
+              </NavItem>
+            )}
           </>
         )}
       </nav>
@@ -95,6 +98,12 @@ export function AppSidebar() {
           <span className="px-3 pb-1 text-xs font-medium text-muted-foreground">관리</span>
           <NavItem to="/admin/accounts" icon={<Users className="size-4" aria-hidden />}>
             계정 관리
+          </NavItem>
+          <NavItem to="/internal" icon={<Building2 className="size-4" aria-hidden />}>
+            사내 현황 관리
+          </NavItem>
+          <NavItem to="/admin/laws" icon={<BookCheck className="size-4" aria-hidden />}>
+            법령 관리
           </NavItem>
         </nav>
       )}
