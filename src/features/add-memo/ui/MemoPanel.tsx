@@ -20,7 +20,7 @@ interface MemoPanelProps {
   memos: Memo[]
 }
 
-/** 담당자 메모. 판단 근거나 더 확인할 점을 남긴다. 직원 기능을 켜도 직원에게는 보이지 않는다 */
+/** 담당자 메모. 판단 근거나 더 확인할 점을 남긴다. 로그인한 담당자·관리자끼리만 본다 (요청자에게 보내는 회신에는 들어가지 않는다) */
 export function MemoPanel({ sessionId, seed, memos }: MemoPanelProps) {
   const { user } = useCurrentUser()
   const [draft, setDraft] = useState('')
@@ -44,7 +44,7 @@ export function MemoPanel({ sessionId, seed, memos }: MemoPanelProps) {
       </div>
       <p className="flex items-center gap-1 text-xs text-muted-foreground">
         <Lock className="size-3" aria-hidden />
-        직원에게는 보이지 않아요
+        담당자·관리자만 볼 수 있어요
       </p>
       {memos.length > 0 && (
         <ul className="flex flex-col gap-2">
