@@ -38,9 +38,13 @@ function PermissionBadge({ value }: { value: Permission }) {
 /** 어떤 창이 열려 있는지. 수탁사는 이름으로 기억해, 목록을 다시 받아도 최신 값을 보여준다 */
 type Open = { kind: 'create' } | { kind: 'edit'; name: string } | { kind: 'subs'; name: string } | null
 
-/** 판정에 쓰이는 사내 현황. 카테고리(수탁사, 입점 판매자, 마케팅 수신 동의, 변경 이력)를 탭으로 나눠 고른 것만 보여준다. 수탁사와 재수탁사는 여기서 고친다 */
+/**
+ * 판정에 쓰이는 사내 현황. 카테고리(수탁사, 입점 판매자, 마케팅 수신 동의, 변경 이력)를 탭으로 나눠 고른 것만 보여준다.
+ * 수탁사와 재수탁사는 관리자만 고친다 (서버도 담당자의 수정 요청을 403으로 막는다). 담당자는 조회만 한다.
+ */
 export function InternalStatusPage() {
   const { isAdmin } = useCurrentUser()
+  const canEdit = isAdmin
   const vendors = useVendors()
   const partners = usePartners()
   const consents = useMarketingConsents()
@@ -55,7 +59,14 @@ export function InternalStatusPage() {
 
   return (
     <div className="flex flex-col gap-6">
-      <PageHeader title="사내 현황" description="판정할 때 대조하는 수탁사 계약, 입점 판매자, 동의 현황입니다. 수탁사를 고치면 다음 검토부터 판정에 반영됩니다." />
+      <PageHeader
+        title={canEdit ? '사내 현황 관리' : '사내 현황'}
+        description={
+          canEdit
+            ? '판정할 때 대조하는 수탁사 계약, 입점 판매자, 동의 현황입니다. 수탁사를 고치면 다음 검토부터 판정에 반영됩니다.'
+            : '판정할 때 대조하는 수탁사 계약, 입점 판매자, 동의 현황입니다. 수정이 필요하면 관리자에게 요청해 주세요.'
+        }
+      />
 
       {notice && (
         <p role="status" className="rounded-lg bg-accent px-3 py-2 text-sm text-accent-foreground">
@@ -89,10 +100,12 @@ export function InternalStatusPage() {
               count={vendors.data && `${vendors.data.length}곳`}
               hint={<p>위탁 계약에 적힌 조건입니다. 재위탁·국외 이전·AI 학습 판정이 이 값을 씁니다.</p>}
               action={
-                <Button size="sm" onClick={() => show({ kind: 'create' })} disabled={!vendors.data}>
-                  <Plus data-icon="inline-start" aria-hidden />
-                  수탁사 추가
-                </Button>
+                canEdit && (
+                  <Button size="sm" onClick={() => show({ kind: 'create' })} disabled={!vendors.data}>
+                    <Plus data-icon="inline-start" aria-hidden />
+                    수탁사 추가
+                  </Button>
+                )
               }
             />
             {vendors.isPending && <Skeleton className="h-48 w-full" />}
@@ -109,7 +122,7 @@ export function InternalStatusPage() {
                     <TableHead>AI 학습</TableHead>
                     <TableHead>처리방침</TableHead>
                     <TableHead>재수탁 업체</TableHead>
-                    <TableHead className="text-right">관리</TableHead>
+                    {canEdit && <TableHead className="text-right">관리</TableHead>}
                   </TableRow>
                 </TableHeader>
                 <TableBody>
@@ -134,23 +147,31 @@ export function InternalStatusPage() {
                       </TableCell>
                       <TableCell>{vendor.disclosed ? '공개' : <Badge variant="outline">미공개</Badge>}</TableCell>
                       <TableCell className="whitespace-normal">
-                        <button
-                          type="button"
-                          onClick={() => show({ kind: 'subs', name: vendor.name })}
-                          aria-label={`${vendor.name} 재수탁사 관리`}
-                          className="rounded text-left underline-offset-4 hover:underline focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
-                        >
-                          {vendor.subcontractors.length > 0 ? vendor.subcontractors.join(', ') : <span className="text-muted-foreground">없음 · 추가</span>}
-                        </button>
+                        {canEdit ? (
+                          <button
+                            type="button"
+                            onClick={() => show({ kind: 'subs', name: vendor.name })}
+                            aria-label={`${vendor.name} 재수탁사 관리`}
+                            className="rounded text-left underline-offset-4 hover:underline focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
+                          >
+                            {vendor.subcontractors.length > 0 ? vendor.subcontractors.join(', ') : <span className="text-muted-foreground">없음 · 추가</span>}
+                          </button>
+                        ) : vendor.subcontractors.length > 0 ? (
+                          vendor.subcontractors.join(', ')
+                        ) : (
+                          <span className="text-muted-foreground">없음</span>
+                        )}
                       </TableCell>
-                      <TableCell>
-                        <div className="flex justify-end">
-                          <Button variant="outline" size="sm" onClick={() => show({ kind: 'edit', name: vendor.name })} aria-label={`${vendor.name} 수정`}>
-                            <Pencil data-icon="inline-start" aria-hidden />
-                            수정
-                          </Button>
-                        </div>
-                      </TableCell>
+                      {canEdit && (
+                        <TableCell>
+                          <div className="flex justify-end">
+                            <Button variant="outline" size="sm" onClick={() => show({ kind: 'edit', name: vendor.name })} aria-label={`${vendor.name} 수정`}>
+                              <Pencil data-icon="inline-start" aria-hidden />
+                              수정
+                            </Button>
+                          </div>
+                        </TableCell>
+                      )}
                     </TableRow>
                   ))}
                 </TableBody>
@@ -212,13 +233,13 @@ export function InternalStatusPage() {
         )}
       </Tabs>
 
-      {open?.kind === 'create' && (
+      {canEdit && open?.kind === 'create' && (
         <VendorEditModal vendor={null} existingNames={rows.map((row) => row.name)} onClose={() => setOpen(null)} onDone={(message) => { setOpen(null); setNotice(message) }} />
       )}
-      {open?.kind === 'edit' && target && (
+      {canEdit && open?.kind === 'edit' && target && (
         <VendorEditModal vendor={target} existingNames={[]} onClose={() => setOpen(null)} onDone={(message) => { setOpen(null); setNotice(message) }} />
       )}
-      {open?.kind === 'subs' && target && <SubcontractorsModal vendor={target} onClose={() => setOpen(null)} />}
+      {canEdit && open?.kind === 'subs' && target && <SubcontractorsModal vendor={target} onClose={() => setOpen(null)} />}
     </div>
   )
 }
