@@ -47,7 +47,8 @@ export function AppSidebar() {
   const { user, isManager, isAdmin } = useCurrentUser()
   const unreadUpdates = useUnreadUpdateCount()
   const records = useReviewRecords()
-  const history = useHistory()
+  // 검토함과 같은 범위(최근 200건)를 받아야 처리할 건수가 검토함의 숫자와 맞는다
+  const history = useHistory(200)
   const latest = latestPerSession(history.data ?? [])
   const openCount = countOpen(latest.map((entry) => entry.sessionId), records)
   // 직원은 자기가 검토했거나 요청한 건만 본다

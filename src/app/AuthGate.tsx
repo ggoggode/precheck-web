@@ -3,6 +3,7 @@ import { useQueryClient } from '@tanstack/react-query'
 import { useRouter } from '@tanstack/react-router'
 import { ME_QUERY_KEY, useMe } from '@/entities/user'
 import { AUTH_EXPIRED_EVENT } from '@/shared/api/http'
+import { setLocalStoreScope } from '@/shared/lib/local-store'
 import { LoadError } from '@/shared/ui/load-error'
 import { Spinner } from '@/shared/ui/spinner'
 import { RootLayout } from './RootLayout'
@@ -43,6 +44,8 @@ export function AuthGate() {
       </div>
     )
   }
-  if (signedOut) return null
+  if (!me.data) return null
+  // 이 브라우저에 두는 기록(고친 회신문, 이어서 할 검토 등)을 계정별로 나눈다. 안쪽 화면이 읽기 전에 정해야 해서 여기서 부른다 (같은 값이면 아무 일도 하지 않는다)
+  setLocalStoreScope(me.data.id)
   return <RootLayout />
 }
