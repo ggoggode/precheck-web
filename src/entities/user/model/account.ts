@@ -1,3 +1,4 @@
+import { josa } from '@/shared/lib/josa'
 import { parseServerDate } from '@/shared/lib/date'
 import type { AccountDto } from '../api/accountApi'
 import { isRole, type Role } from './user'
@@ -48,14 +49,14 @@ export function normalizeEmployeeNo(value: string): string {
 
 function textError(label: string, value: string): string | null {
   const text = value.trim()
-  if (!text) return `${label}을(를) 적어 주세요.`
-  if (text.length > TEXT_MAX) return `${label}은(는) ${TEXT_MAX}자까지 적을 수 있습니다.`
+  if (!text) return `${josa(label, '을/를')} 적어 주세요.`
+  if (text.length > TEXT_MAX) return `${label}은(는) ${TEXT_MAX}자까지 적을 수 있어요.`
   return null
 }
 
 export function passwordError(password: string): string | null {
-  if (password.length < PASSWORD_MIN) return `비밀번호는 ${PASSWORD_MIN}자 이상이어야 합니다.`
-  if (password.length > PASSWORD_MAX) return `비밀번호는 ${PASSWORD_MAX}자까지 쓸 수 있습니다.`
+  if (password.length < PASSWORD_MIN) return `비밀번호는 ${PASSWORD_MIN}자 이상으로 정해 주세요.`
+  if (password.length > PASSWORD_MAX) return `비밀번호는 ${PASSWORD_MAX}자까지 쓸 수 있어요.`
   return null
 }
 
@@ -63,8 +64,8 @@ export function passwordError(password: string): string | null {
 export function validateAccountDraft(draft: AccountDraft, existingIds: readonly string[]): AccountDraftErrors {
   const errors: AccountDraftErrors = {}
   const employeeNo = normalizeEmployeeNo(draft.employeeNo)
-  if (!EMPLOYEE_NO.test(employeeNo)) errors.employeeNo = '사번은 영문과 숫자 2~20자입니다.'
-  else if (existingIds.some((id) => id.toUpperCase() === employeeNo)) errors.employeeNo = '이미 있는 사번입니다.'
+  if (!EMPLOYEE_NO.test(employeeNo)) errors.employeeNo = '사번은 영문과 숫자 2~20자로 적어 주세요.'
+  else if (existingIds.some((id) => id.toUpperCase() === employeeNo)) errors.employeeNo = '이미 사용 중인 사번이에요.'
   const name = textError('이름', draft.name)
   if (name) errors.name = name
   const dept = textError('부서', draft.dept)
@@ -101,8 +102,8 @@ export function accountChangeBlock(
   next: { role: Role; active: boolean },
 ): string | null {
   const losesAdmin = !next.active || next.role !== 'admin'
-  if (target.id === meId && losesAdmin) return '자기 계정은 사용 중지하거나 담당자로 바꿀 수 없습니다.'
+  if (target.id === meId && losesAdmin) return '내 계정은 사용 중지하거나 담당자로 바꿀 수 없어요.'
   const isActiveAdmin = target.role === 'admin' && target.active
-  if (isActiveAdmin && losesAdmin && countActiveAdmins(accounts) <= 1) return '사용 중인 관리자가 한 명은 있어야 합니다.'
+  if (isActiveAdmin && losesAdmin && countActiveAdmins(accounts) <= 1) return '사용 중인 관리자가 적어도 한 명은 있어야 해요.'
   return null
 }

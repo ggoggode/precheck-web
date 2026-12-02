@@ -35,7 +35,7 @@ export function AccountCreateModal({ existingIds, onClose }: { existingIds: read
       onClose={onClose}
       size="sm"
       title="계정 추가"
-      description="추가한 계정은 바로 로그인할 수 있습니다. 처음 비밀번호는 본인에게 따로 알려 주세요."
+      description="추가한 계정은 바로 로그인할 수 있어요. 처음 비밀번호는 본인에게 따로 알려 주세요."
       footer={
         <>
           <Button variant="outline" onClick={onClose} disabled={create.isPending}>
@@ -48,7 +48,7 @@ export function AccountCreateModal({ existingIds, onClose }: { existingIds: read
       }
     >
       <form id={FORM_ID} onSubmit={onSubmit} className="flex flex-col gap-4" noValidate>
-        <Field id="account-employee-no" label="사번" error={shown.employeeNo} hint="영문과 숫자 2~20자. 대문자로 저장됩니다.">
+        <Field id="account-employee-no" label="사번" error={shown.employeeNo} hint="영문과 숫자 2~20자로 적어 주세요. 대문자로 저장돼요.">
           <Input
             id="account-employee-no"
             autoFocus
@@ -84,7 +84,7 @@ export function AccountCreateModal({ existingIds, onClose }: { existingIds: read
             className="h-9"
           />
         </Field>
-        <Field id="account-role" label="역할" hint="관리자는 검토 화면에 더해 계정을 관리합니다.">
+        <Field id="account-role" label="역할" hint="관리자는 검토 화면에 더해 계정도 관리할 수 있어요.">
           <select id="account-role" value={draft.role} onChange={(event) => set('role', event.target.value as Role)} className={SELECT_CLASS}>
             {ROLES.map((role) => (
               <option key={role} value={role}>

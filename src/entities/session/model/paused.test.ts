@@ -22,8 +22,8 @@ const needInfo: PausedReview = { kind: 'need-info', sessionId: 's2', question: '
 describe('pausedStatus', () => {
   it('되묻기는 답한 수를, 사내 판정 되물음은 답을 적었는지를 적는다', () => {
     expect(pausedStatus(ask)).toBe('추가 정보 1/2개 답함')
-    expect(pausedStatus(needInfo)).toBe('사내 판정 정보 · 답 필요')
-    expect(pausedStatus({ ...needInfo, draft: '우리 회원' })).toBe('사내 판정 정보 · 답 작성 중')
+    expect(pausedStatus(needInfo)).toBe('추가 확인 · 답 필요')
+    expect(pausedStatus({ ...needInfo, draft: '우리 회원' })).toBe('추가 확인 · 답 작성 중')
   })
 })
 

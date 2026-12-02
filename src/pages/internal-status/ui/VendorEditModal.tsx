@@ -1,3 +1,4 @@
+import { josa } from '@/shared/lib/josa'
 import { useState, type FormEvent } from 'react'
 import {
   EMPTY_VENDOR_DRAFT,
@@ -58,8 +59,8 @@ export function VendorEditModal({ vendor, existingNames, onClose, onDone }: Vend
     event.preventDefault()
     setSubmitted(true)
     if (Object.keys(errors).length > 0 || unchanged) return
-    if (vendor) update.mutate({ vendor, draft }, { onSuccess: () => onDone(`${vendor.name}의 내용을 바꿨습니다. 다음 검토부터 판정에 반영됩니다.`) })
-    else create.mutate(draft, { onSuccess: () => onDone(`${draft.name.trim()}을(를) 추가했습니다.`) })
+    if (vendor) update.mutate({ vendor, draft }, { onSuccess: () => onDone(`${vendor.name}의 내용을 바꿨어요. 다음 검토부터 판정에 반영돼요.`) })
+    else create.mutate(draft, { onSuccess: () => onDone(`${josa(draft.name.trim(), '을/를')} 추가했어요.`) })
   }
 
   return (
@@ -67,7 +68,7 @@ export function VendorEditModal({ vendor, existingNames, onClose, onDone }: Vend
       open
       onClose={onClose}
       title={vendor ? '수탁사 수정' : '수탁사 추가'}
-      description={vendor ? vendor.name : '개인정보 처리 업무를 맡긴 업체를 추가합니다.'}
+      description={vendor ? vendor.name : '개인정보 처리 업무를 맡긴 업체를 추가해요.'}
       footer={
         <>
           <Button variant="outline" onClick={onClose} disabled={saving}>
@@ -83,18 +84,18 @@ export function VendorEditModal({ vendor, existingNames, onClose, onDone }: Vend
         <fieldset className="flex flex-col gap-4">
           <legend className="mb-3 text-sm font-semibold">업체</legend>
           {!vendor && (
-            <Field id="vendor-name" label="업체 이름" error={shown.name} hint="추가한 뒤에는 이름을 바꿀 수 없습니다. 지난 검토가 이름으로 업체를 기억합니다.">
+            <Field id="vendor-name" label="업체 이름" error={shown.name} hint="추가한 뒤에는 이름을 바꿀 수 없어요. 지난 검토가 이 이름으로 업체를 찾기 때문이에요.">
               <Input id="vendor-name" autoFocus autoComplete="off" value={draft.name} onChange={(event) => set('name', event.target.value)} aria-invalid={Boolean(shown.name)} aria-describedby={shown.name ? 'vendor-name-error' : undefined} className="h-9" />
             </Field>
           )}
           <Field id="vendor-service" label="맡긴 업무" error={shown.service}>
             <Input id="vendor-service" autoComplete="off" value={draft.service} onChange={(event) => set('service', event.target.value)} aria-invalid={Boolean(shown.service)} aria-describedby={shown.service ? 'vendor-service-error' : undefined} placeholder="예: 고객센터" className="h-9" />
           </Field>
-          <Field id="vendor-items" label="처리 항목" error={shown.dataItems} hint="쉼표로 구분해 적습니다. 예: 이름, 연락처, 주문 정보">
+          <Field id="vendor-items" label="처리 항목" error={shown.dataItems} hint="쉼표로 구분해 적어 주세요. 예: 이름, 연락처, 주문 정보">
             <Input id="vendor-items" autoComplete="off" value={draft.dataItems} onChange={(event) => set('dataItems', event.target.value)} aria-invalid={Boolean(shown.dataItems)} aria-describedby={shown.dataItems ? 'vendor-items-error' : undefined} className="h-9" />
           </Field>
           <div className="grid gap-4 sm:grid-cols-2">
-            <Field id="vendor-storage" label="보관 위치" hint="해외면 국외 이전 판정이 걸립니다.">
+            <Field id="vendor-storage" label="보관 위치" hint="해외라면 국외 이전 여부도 함께 판정해요.">
               <select id="vendor-storage" value={draft.storageLocation} onChange={(event) => set('storageLocation', event.target.value as StorageLocation)} className={SELECT_CLASS}>
                 {STORAGE_OPTIONS.map((option) => (
                   <option key={option}>{option}</option>
@@ -109,7 +110,7 @@ export function VendorEditModal({ vendor, existingNames, onClose, onDone }: Vend
               </select>
             </Field>
           </div>
-          <Field id="vendor-disclosed" label="처리방침 공개" hint="처리방침의 위탁 현황표에 이 업체가 올라가 있는지입니다. 미공개면 위탁을 조건부 가능으로 판정합니다.">
+          <Field id="vendor-disclosed" label="처리방침 공개" hint="처리방침의 위탁 현황표에 이 업체가 올라가 있는지예요. 미공개라면 위탁을 조건부 가능으로 판정해요.">
             <select id="vendor-disclosed" value={draft.disclosed ? 'on' : 'off'} onChange={(event) => set('disclosed', event.target.value === 'on')} className={SELECT_CLASS}>
               <option value="on">공개</option>
               <option value="off">미공개</option>
@@ -137,13 +138,13 @@ export function VendorEditModal({ vendor, existingNames, onClose, onDone }: Vend
                 </select>
               </Field>
               <div className="grid gap-4 sm:grid-cols-2">
-                <Field id="vendor-overseas" label="국외 이전" hint="불가인데 해외에 보관하면 불가로 판정합니다.">
+                <Field id="vendor-overseas" label="국외 이전" hint="불가인데 해외에 보관하면 불가로 판정해요.">
                   <select id="vendor-overseas" value={draft.overseasTransfer ? 'on' : 'off'} onChange={(event) => set('overseasTransfer', event.target.value === 'on')} className={SELECT_CLASS}>
                     <option value="on">허용</option>
                     <option value="off">불가</option>
                   </select>
                 </Field>
-                <Field id="vendor-ai" label="AI 학습" hint="불가인데 학습에 쓰면 불가로 판정합니다.">
+                <Field id="vendor-ai" label="AI 학습" hint="불가인데 학습에 쓰면 불가로 판정해요.">
                   <select id="vendor-ai" value={draft.aiTraining ? 'on' : 'off'} onChange={(event) => set('aiTraining', event.target.value === 'on')} className={SELECT_CLASS}>
                     <option value="on">허용</option>
                     <option value="off">불가</option>
@@ -155,7 +156,7 @@ export function VendorEditModal({ vendor, existingNames, onClose, onDone }: Vend
               </Field>
             </>
           ) : (
-            <p className="text-sm text-muted-foreground">계약 조건이 없으면 재위탁·국외 이전·AI 학습을 판정할 수 없습니다.</p>
+            <p className="text-sm text-muted-foreground">계약 조건이 없으면 재위탁·국외 이전·AI 학습은 판정할 수 없어요.</p>
           )}
         </fieldset>
 

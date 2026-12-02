@@ -32,7 +32,7 @@ export function LawAdminPage() {
   if (!isAdmin) {
     return (
       <div className="rounded-xl border border-dashed p-14 text-center">
-        <p className="font-medium">관리자만 볼 수 있는 화면입니다</p>
+        <p className="font-medium">관리자만 볼 수 있는 화면이에요</p>
         <p className="mt-1 text-sm text-muted-foreground">법령 최신화가 필요하면 관리자에게 요청해 주세요.</p>
       </div>
     )
@@ -40,7 +40,7 @@ export function LawAdminPage() {
 
   return (
     <div className="flex flex-col gap-8">
-      <PageHeader title="법령 관리" description="판정 근거로 쓰는 법령을 국가법령정보센터의 최신 판으로 맞추고, 지식베이스 문서를 확인합니다." />
+      <PageHeader title="법령 관리" description="판정 근거로 쓰는 법령을 국가법령정보센터의 최신 판으로 맞추고, 규정 자료를 확인해요." />
       <LawSyncSection />
       <DocumentsSection />
     </div>
@@ -63,7 +63,7 @@ function LawSyncSection() {
       <SectionHeading
         id="law-sync-title"
         title="법령 최신화"
-        hint={<p>국가법령정보센터 Open API에서 법령 현행 판을 다시 받아, 바뀐 조문만 지식베이스에 반영합니다. 실패하면 지식베이스는 바뀌지 않습니다.</p>}
+        hint={<p>국가법령정보센터에서 현행 법령을 다시 받아, 바뀐 조문만 규정 자료에 반영해요. 도중에 문제가 생기면 기존 자료는 그대로 유지돼요.</p>}
         action={
           <Button size="sm" onClick={run} disabled={running}>
             {running ? <Spinner className="text-primary-foreground" /> : <RefreshCw data-icon="inline-start" aria-hidden />}
@@ -79,15 +79,15 @@ function LawSyncSection() {
               {law}
             </Badge>
           ))}
-          <span className="ml-auto text-xs text-muted-foreground">출처: 국가법령정보센터 Open API</span>
+          <span className="ml-auto text-xs text-muted-foreground">출처: 국가법령정보센터</span>
         </div>
         {start.isError && (
           <p role="alert" className="text-sm text-destructive">
-            {serverDetail(start.error) ?? '최신화를 시작하지 못했습니다. 잠시 뒤 다시 시도해 주세요.'}
+            {serverDetail(start.error) ?? '최신화를 시작하지 못했어요. 잠시 뒤 다시 시도해 주세요.'}
           </p>
         )}
-        {job.isError && <p role="alert" className="text-sm text-destructive">진행 상태를 확인하지 못했습니다. 잠시 뒤 다시 확인해 주세요.</p>}
-        {current ? <SyncResult job={current} /> : !start.isError && <p className="text-sm text-muted-foreground">아직 이 화면에서 최신화를 실행하지 않았습니다.</p>}
+        {job.isError && <p role="alert" className="text-sm text-destructive">진행 상태를 확인하지 못했어요. 잠시 뒤 다시 확인해 주세요.</p>}
+        {current ? <SyncResult job={current} /> : !start.isError && <p className="text-sm text-muted-foreground">아직 최신화를 실행하지 않았어요.</p>}
       </div>
     </section>
   )
@@ -103,7 +103,7 @@ function SyncResult({ job }: { job: LawSyncJob }) {
       </p>
       {job.status === 'failed' && job.error && <p className="text-xs break-all text-muted-foreground">{job.error}</p>}
       {job.status === 'done' && job.chunkCount !== null && (
-        <p className="text-xs text-muted-foreground">조문 조각 {job.chunkCount.toLocaleString('ko-KR')}개를 확인했습니다.</p>
+        <p className="text-xs text-muted-foreground">법령 내용 {job.chunkCount.toLocaleString('ko-KR')}개 항목을 확인했어요.</p>
       )}
       {job.changedArticles.length > 0 && (
         <>
@@ -115,7 +115,7 @@ function SyncResult({ job }: { job: LawSyncJob }) {
             ))}
           </ul>
           <p className="text-xs text-muted-foreground">
-            바뀐 조문은 다음 검토부터 근거에 반영됩니다. 개정 내용은{' '}
+            바뀐 조문은 다음 검토부터 근거에 반영돼요. 개정 내용은{' '}
             <Link to="/updates" className="font-medium text-primary underline-offset-4 hover:underline">
               규정 업데이트
             </Link>
@@ -146,12 +146,12 @@ function DocumentsSection() {
     <section aria-labelledby="kb-docs-title" className="flex flex-col gap-3">
       <SectionHeading
         id="kb-docs-title"
-        title="지식베이스 문서"
+        title="규정 자료"
         count={docs.data && `${rows.length}건`}
-        hint={<p>판정 근거로 검색하는 문서입니다. 법령은 위의 최신화로, 안내서·질의응답은 새 판이 나오면 지식베이스에 다시 적재합니다.</p>}
+        hint={<p>판정 근거를 찾을 때 쓰는 문서예요. 법령은 위의 최신화로 맞추고, 안내서·질의응답은 새 판이 나오면 따로 추가해요.</p>}
       />
       {docs.isPending && <Skeleton className="h-40 w-full" />}
-      {docs.isError && <LoadError what="지식베이스 문서" hint="지식베이스 서버가 켜져 있는지 확인해 주세요." onRetry={() => docs.refetch()} />}
+      {docs.isError && <LoadError what="규정 자료" onRetry={() => docs.refetch()} />}
       {docs.data && (
         <Table>
           <TableHeader>

@@ -103,7 +103,7 @@ describe('validateVendorDraft', () => {
   })
 
   it.each(['B고객센터', 'b고객센터', ' B 고객센터 '])('이미 있는 이름은 공백·대소문자와 무관하게 막는다: "%s"', (name) => {
-    expect(validateVendorDraft({ ...draft, name }, ['A고객센터', 'B고객센터']).name).toBe('이미 있는 수탁사입니다.')
+    expect(validateVendorDraft({ ...draft, name }, ['A고객센터', 'B고객센터']).name).toBe('이미 등록된 수탁사예요.')
   })
 
   it('처리 항목은 하나에 50자, 30개까지', () => {
@@ -201,7 +201,7 @@ describe('재수탁사', () => {
     expect(validateSubcontractorDraft({ ...draft, name: ' ' }, [])).toHaveProperty('name')
     expect(validateSubcontractorDraft({ ...draft, service: '' }, [])).toHaveProperty('service')
     expect(validateSubcontractorDraft({ ...draft, service: '가'.repeat(101) }, [])).toHaveProperty('service')
-    expect(validateSubcontractorDraft({ ...draft, name: '알파 ai' }, ['알파AI']).name).toBe('이 수탁사에 이미 있는 재수탁사입니다.')
+    expect(validateSubcontractorDraft({ ...draft, name: '알파 ai' }, ['알파AI']).name).toBe('이 수탁사에 이미 등록된 재수탁사예요.')
     expect(validateSubcontractorDraft({ ...draft, consentedAt: '' }, [])).toEqual({})
     for (const consentedAt of ['2025-3-2', '20250302', '2025-02-30', '2025-13-01', '어제']) {
       expect(validateSubcontractorDraft({ ...draft, consentedAt }, []), consentedAt).toHaveProperty('consentedAt')

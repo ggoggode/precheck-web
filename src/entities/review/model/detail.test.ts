@@ -90,7 +90,28 @@ describe('toReviewDetail', () => {
     })
     expect(asked.entry.outcome).toEqual({ kind: 'need-info', question: '업체명을 다시 확인해 주세요.' })
     expect([asked.issues, asked.actions, asked.documents, asked.warnings]).toEqual([[], [], [], []])
-    expect(asked.missing).toEqual(['counterparty_name'])
+    expect(asked.missing).toEqual(['상대 업체'])
+  })
+
+  it('확인하지 못한 조건의 이름을 화면 글로 바꾼다. 2번 이름과 3번 이름이 같은 뜻이면 한 번만, 모르는 이름은 그대로 둔다', () => {
+    const undetermined = toReviewDetail({ ...dto, response: { ...dto.response, missing: ['data_origin', 'data_source', 'storage_location', '담당자 검토'] } })
+    expect(undetermined.missing).toEqual(['정보 출처', '보관 위치', '담당자 검토'])
+  })
+
+  it('회신문에 조건 이름만 적힌 줄은 화면 글로 바꾸고, 다른 줄은 그대로 둔다', () => {
+    const text = '■ 확인 필요 항목\n- storage_location\n- counterparty_name\n- 담당자 검토\n- new_slot\n1. storage_location 확인'
+    const [reply] = toReviewDetail({ ...dto, response: { ...dto.response, documents: { reply: text } } }).documents
+    expect(reply.text).toBe('■ 확인 필요 항목\n- 보관 위치\n- 상대 업체\n- 담당자 검토\n- new_slot\n1. storage_location 확인')
+  })
+})
+
+describe('회신문', () => {
+  it('근거 id를 법 이름과 조·항으로 바꾸고, 이름이 이미 적힌 근거 목록 줄에서는 id만 뺀다', () => {
+    const text = ['1. 계약으로 차단 (근거: PIPA:26:1@v2023-09-15, ICNA-50-1)', '■ 근거', '- PIPA:26:1@v2023-09-15 개인정보 보호법 제26조 제1항 [의무]', '- GUIDE_UNIFIED:p12@v2025-07 개인정보 처리 통합 안내서 [권고]'].join('\n')
+    const [reply] = toReviewDetail({ ...dto, response: { ...dto.response, documents: { reply: text } } }).documents
+    expect(reply.text).toBe(
+      ['1. 계약으로 차단 (근거: 개인정보 보호법 제26조 제1항, 정보통신망법 제50조 제1항)', '■ 근거', '- 개인정보 보호법 제26조 제1항 [의무]', '- 개인정보 처리 통합 안내서 [권고]'].join('\n'),
+    )
   })
 })
 

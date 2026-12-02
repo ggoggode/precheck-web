@@ -1,3 +1,4 @@
+import { useState } from 'react'
 import { useMutation, useQueryClient } from '@tanstack/react-query'
 import { reviewRequestKeys } from '../api/queryKeys'
 import { postMemo, putProcess, putRequester, type ReviewRecordDto } from '../api/requestApi'
@@ -70,16 +71,39 @@ interface RecordReviewInput {
 
 /**
  * 검토가 끝나면 무엇을 물었는지 이 브라우저에 남기고, 요청자를 적었으면 3번에 저장한다.
- * 3번 저장이 실패해도 검토 흐름은 막지 않는다. 그때는 요청자가 이 브라우저에서만 보인다.
+ * 3번 저장이 실패해도 검토 흐름은 막지 않는다. 그때는 요청자가 이 브라우저에서만 보이므로
+ * requesterSave.failed로 화면에 알리고 retry로 다시 저장하게 한다.
  */
 export function useRecordReview() {
   const apply = useApplyRecord()
   const saveRequester = useMutation({
     mutationFn: async ({ sessionId, requester }: { sessionId: string; requester: string }) => apply(await putRequester(sessionId, requester)),
   })
-  return (input: RecordReviewInput) => {
-    recordReviewLocal(input)
-    if (input.requester && !input.demo && !isLocalOnlySession(input.sessionId)) saveRequester.mutate({ sessionId: input.sessionId, requester: input.requester })
+  // 다시 저장하는 동안에도 안내를 그대로 두려고, 첫 저장과 다시 저장을 구분한다
+  const [retrying, setRetrying] = useState(false)
+  const lastInput = saveRequester.variables
+  return {
+    recordReview: (input: RecordReviewInput) => {
+      recordReviewLocal(input)
+      if (input.requester && !input.demo && !isLocalOnlySession(input.sessionId)) saveRequester.mutate({ sessionId: input.sessionId, requester: input.requester })
+      else saveRequester.reset()
+    },
+    requesterSave: {
+      /** 요청자를 3번에 저장하지 못했는지 (다시 저장하는 중이면 그 결과가 나올 때까지 true) */
+      failed: saveRequester.isError || retrying,
+      retrying,
+      /** 저장하지 못한 요청자를 다시 저장한다 */
+      retry: () => {
+        if (!lastInput || retrying) return
+        setRetrying(true)
+        saveRequester.mutate(lastInput, { onSettled: () => setRetrying(false) })
+      },
+      /** 새 검토를 시작할 때 앞선 실패 표시를 지운다 */
+      reset: () => {
+        setRetrying(false)
+        saveRequester.reset()
+      },
+    },
   }
 }
 

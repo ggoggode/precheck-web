@@ -32,7 +32,7 @@ export async function fetchMe(): Promise<User | null> {
   try {
     return toUser(await getJson<UserDto>(env.actionApiUrl, '/auth/me', undefined, timeout))
   } catch (error) {
-    if (timeout.aborted) throw new ApiError(0, '로그인 확인이 오래 걸려 멈췄습니다.')
+    if (timeout.aborted) throw new ApiError(0, '로그인 확인이 지연되고 있어요.')
     if (error instanceof ApiError && error.status === 401) return null
     // 서버에 닿지 못하면 로그인을 건너뛰지 않고 오류로 보여준다 (다시 시도할 수 있다)
     throw error

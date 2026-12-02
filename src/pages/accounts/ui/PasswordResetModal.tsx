@@ -16,7 +16,7 @@ export function PasswordResetModal({ account, onClose, onDone }: { account: Acco
   const reset = useResetAccountPassword()
 
   const lengthError = passwordError(password)
-  const confirmError = password !== confirm ? '두 비밀번호가 같지 않습니다.' : null
+  const confirmError = password !== confirm ? '두 비밀번호가 서로 달라요. 다시 확인해 주세요.' : null
 
   function onSubmit(event: FormEvent) {
     event.preventDefault()
@@ -31,7 +31,7 @@ export function PasswordResetModal({ account, onClose, onDone }: { account: Acco
       onClose={onClose}
       size="sm"
       title="비밀번호 초기화"
-      description={`${account.name} (${account.id})의 비밀번호를 새로 정합니다. 새 비밀번호는 본인에게 따로 알려 주세요.`}
+      description={`${account.name} (${account.id})의 비밀번호를 새로 정해요. 새 비밀번호는 본인에게 따로 알려 주세요.`}
       footer={
         <>
           <Button variant="outline" onClick={onClose} disabled={reset.isPending}>

@@ -76,7 +76,7 @@ export function AccountEditModal({ account, accounts, meId, onClose }: AccountEd
             ))}
           </select>
         </Field>
-        <Field id="edit-active" label="사용 여부" hint="사용 중지하면 바로 로그인이 끊기고 다시 로그인할 수 없습니다. 검토 기록은 남습니다.">
+        <Field id="edit-active" label="사용 여부" hint="사용 중지하면 바로 로그아웃되고 다시 로그인할 수 없어요. 검토 기록은 그대로 남아요.">
           <select id="edit-active" value={active ? 'on' : 'off'} onChange={(event) => setActive(event.target.value === 'on')} className={SELECT_CLASS}>
             <option value="on">사용 중</option>
             <option value="off">사용 중지</option>

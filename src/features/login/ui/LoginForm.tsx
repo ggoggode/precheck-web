@@ -7,9 +7,9 @@ import { Input } from '@/shared/ui/input'
 import { Spinner } from '@/shared/ui/spinner'
 
 function errorText(error: unknown): string {
-  if (error instanceof ApiError && error.status === 401) return '사번 또는 비밀번호가 맞지 않습니다.'
-  if (error instanceof ApiError && error.status === 0) return '서버에 연결하지 못했습니다. 잠시 뒤 다시 시도해 주세요.'
-  return '로그인하지 못했습니다. 잠시 뒤 다시 시도해 주세요.'
+  if (error instanceof ApiError && error.status === 401) return '사번 또는 비밀번호가 맞지 않아요. 다시 확인해 주세요.'
+  if (error instanceof ApiError && error.status === 0) return '지금 연결이 원활하지 않아요. 잠시 뒤 다시 시도해 주세요.'
+  return '로그인하지 못했어요. 잠시 뒤 다시 시도해 주세요.'
 }
 
 /** 사번·비밀번호 로그인. 성공하면 로그인 상태를 채운다 (화면 이동은 로그인 화면이 맡는다) */
@@ -40,7 +40,7 @@ export function LoginForm() {
           autoFocus
           value={employeeNo}
           onChange={(event) => setEmployeeNo(event.target.value)}
-          placeholder="예: KK0001"
+          placeholder="사번을 입력해 주세요"
           className="h-9"
         />
       </div>
@@ -54,6 +54,7 @@ export function LoginForm() {
           autoComplete="current-password"
           value={password}
           onChange={(event) => setPassword(event.target.value)}
+          placeholder="비밀번호를 입력해 주세요"
           className="h-9"
         />
       </div>

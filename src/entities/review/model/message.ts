@@ -29,16 +29,16 @@ const ACTION_HEADING: Record<Verdict, string> = {
  * 3번이 만든 내부 회신문보다 짧게, 바로 붙여 넣을 수 있게 만든다.
  */
 export function toReplyMessage({ requester, question, verdict, actions, issues }: ReplyInput): string {
-  const lines = [requester ? `${requester}님, 문의하신 건 검토 결과 공유드립니다.` : '문의하신 건 검토 결과 공유드립니다.', '', `■ 문의: ${question}`, `■ 결과: ${verdict} (${VERDICT_MEANING[verdict]})`]
+  const lines = [requester ? `${requester}님, 문의하신 건 검토 결과 공유드려요.` : '문의하신 건 검토 결과 공유드려요.', '', `■ 문의: ${question}`, `■ 결과: ${verdict} (${VERDICT_MEANING[verdict]})`]
   if (actions.length > 0) {
     lines.push('', `■ ${ACTION_HEADING[verdict]}`, ...actions.map((action, index) => `${index + 1}. ${action}`))
   } else if (verdict === '가능') {
-    lines.push('', '추가로 하실 일은 없습니다.')
+    lines.push('', '추가로 하실 일은 없어요.')
   }
   const reasons = issues.filter((issue) => issue.reason && issue.verdict !== '가능')
   if (reasons.length > 0) {
     lines.push('', '■ 이유', ...reasons.map((issue) => `- ${issue.issue}: ${issue.reason}`))
   }
-  lines.push('', '궁금한 점 있으시면 말씀 주세요.')
+  lines.push('', '궁금한 점이 있으시면 편하게 말씀해 주세요.')
   return lines.join('\n')
 }

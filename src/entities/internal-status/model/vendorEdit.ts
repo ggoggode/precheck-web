@@ -1,3 +1,4 @@
+import { josa } from '@/shared/lib/josa'
 import { parseServerDate } from '@/shared/lib/date'
 import type { ContractBody, InternalChangeDto, SubcontractorCreateBody, SubcontractorPatchBody, VendorCreateBody, VendorPatchBody } from '../api/internalApi'
 import type { Subcontractor, Vendor } from './internal'
@@ -12,15 +13,15 @@ export type VendorStatus = (typeof VENDOR_STATUS_OPTIONS)[number]
 
 /** 판정에서 무슨 뜻인지. 고르는 칸 아래에 보여준다 */
 export const RE_ENTRUSTMENT_HINT: Record<ReEntrustment, string> = {
-  허용: '수탁사가 다시 맡겨도 됩니다. 재위탁 요청은 가능으로 판정합니다.',
-  '사전 서면 동의': '당사가 서면으로 동의해야 합니다. 재위탁 요청은 조건부 가능으로 판정합니다.',
-  금지: '다시 맡길 수 없습니다. 재위탁 요청은 불가로 판정합니다.',
+  허용: '수탁사가 다른 업체에 다시 맡겨도 돼요. 재위탁 요청은 가능으로 판정해요.',
+  '사전 서면 동의': '우리 회사가 서면으로 동의해야 해요. 재위탁 요청은 조건부 가능으로 판정해요.',
+  금지: '다른 업체에 다시 맡길 수 없어요. 재위탁 요청은 불가로 판정해요.',
 }
 
 export const VENDOR_STATUS_HINT: Record<VendorStatus, string> = {
-  등록: '위탁 계약을 맺은 수탁사입니다.',
-  미등록: '계약 전이거나 검토 중입니다. 위탁은 계약 체결 뒤 가능으로 판정합니다.',
-  종료: '거래가 끝났습니다. 지난 검토가 남아 있어 지우지 않고 종료로 둡니다.',
+  등록: '위탁 계약을 맺은 수탁사예요.',
+  미등록: '계약 전이거나 검토 중인 업체예요. 위탁은 계약을 맺은 뒤에 가능하다고 판정해요.',
+  종료: '거래가 끝난 업체예요. 지난 검토 기록이 남아 있어 지우지 않고 종료로 보관해요.',
 }
 
 const NAME_MAX = 100
@@ -106,15 +107,15 @@ export function toVendorDraft(vendor: Vendor): VendorDraft {
 
 function itemsError(text: string): string | null {
   const items = parseItems(text)
-  if (items.length > ITEMS_MAX) return `처리 항목은 ${ITEMS_MAX}개까지 적을 수 있습니다.`
-  if (items.some((item) => item.length > ITEM_MAX)) return `처리 항목은 하나에 ${ITEM_MAX}자까지 적을 수 있습니다.`
+  if (items.length > ITEMS_MAX) return `처리 항목은 ${ITEMS_MAX}개까지 적을 수 있어요.`
+  if (items.some((item) => item.length > ITEM_MAX)) return `처리 항목은 하나에 ${ITEM_MAX}자까지 적을 수 있어요.`
   return null
 }
 
 function requiredText(label: string, value: string, max: number): string | null {
   const text = value.trim()
-  if (!text) return `${label}을(를) 적어 주세요.`
-  if (text.length > max) return `${label}은(는) ${max}자까지 적을 수 있습니다.`
+  if (!text) return `${josa(label, '을/를')} 적어 주세요.`
+  if (text.length > max) return `${label}은(는) ${max}자까지 적을 수 있어요.`
   return null
 }
 
@@ -127,14 +128,14 @@ export function validateVendorDraft(draft: VendorDraft, existingNames: readonly 
   const errors: VendorDraftErrors = {}
   const name = requiredText('업체 이름', draft.name, NAME_MAX)
   if (name) errors.name = name
-  else if (existingNames.some((other) => sameName(other, draft.name))) errors.name = '이미 있는 수탁사입니다.'
+  else if (existingNames.some((other) => sameName(other, draft.name))) errors.name = '이미 등록된 수탁사예요.'
   const service = requiredText('맡긴 업무', draft.service, SERVICE_MAX)
   if (service) errors.service = service
   const items = itemsError(draft.dataItems)
   if (items) errors.dataItems = items
-  if (draft.hasContract && draft.clauseRef.trim().length > CLAUSE_MAX) errors.clauseRef = `계약 조항은 ${CLAUSE_MAX}자까지 적을 수 있습니다.`
-  if (!draft.hasContract && hadContract) errors.contract = '이미 있는 계약 조건은 지울 수 없습니다. 거래가 끝났으면 상태를 종료로 바꿔 주세요.'
-  else if (!draft.hasContract && draft.status === '등록') errors.contract = '등록 상태의 수탁사에는 계약 조건이 있어야 합니다. 계약 전이면 상태를 미등록으로 두세요.'
+  if (draft.hasContract && draft.clauseRef.trim().length > CLAUSE_MAX) errors.clauseRef = `계약 조항은 ${CLAUSE_MAX}자까지 적을 수 있어요.`
+  if (!draft.hasContract && hadContract) errors.contract = '이미 등록된 계약 조건은 지울 수 없어요. 거래가 끝났다면 상태를 종료로 바꿔 주세요.'
+  else if (!draft.hasContract && draft.status === '등록') errors.contract = '등록 상태인 수탁사는 계약 조건이 필요해요. 아직 계약 전이라면 상태를 미등록으로 선택해 주세요.'
   return errors
 }
 
@@ -217,10 +218,10 @@ export function validateSubcontractorDraft(draft: SubcontractorDraft, existingNa
   const errors: SubcontractorDraftErrors = {}
   const name = requiredText('업체 이름', draft.name, NAME_MAX)
   if (name) errors.name = name
-  else if (existingNames.some((other) => sameName(other, draft.name))) errors.name = '이 수탁사에 이미 있는 재수탁사입니다.'
+  else if (existingNames.some((other) => sameName(other, draft.name))) errors.name = '이 수탁사에 이미 등록된 재수탁사예요.'
   const service = requiredText('맡긴 업무', draft.service, SUB_SERVICE_MAX)
   if (service) errors.service = service
-  if (draft.consentedAt && !isDateText(draft.consentedAt)) errors.consentedAt = '날짜를 YYYY-MM-DD 형식으로 적어 주세요.'
+  if (draft.consentedAt && !isDateText(draft.consentedAt)) errors.consentedAt = '날짜는 2026-01-31처럼 적어 주세요.'
   return errors
 }
 

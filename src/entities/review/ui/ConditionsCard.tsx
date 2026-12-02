@@ -36,13 +36,13 @@ export function ConditionsCard({ verdict, actions, issues, missing = [] }: Condi
       {verdict === '조건부 가능' && (
         <>
           <Heading title={actions.length > 0 ? `진행 조건 ${actions.length}가지` : '진행 조건'} note="모두 갖추면 진행할 수 있어요" />
-          {actions.length > 0 ? <ActionList actions={actions} /> : <p className="text-sm">판정에 조건이 적혀 있지 않습니다. 아래 쟁점별 판정의 이유를 확인해 주세요.</p>}
+          {actions.length > 0 ? <ActionList actions={actions} /> : <p className="text-sm">판정에 조건이 따로 적혀 있지 않아요. 아래 쟁점별 판정에서 이유를 확인해 주세요.</p>}
           {flagged.length > 0 && <ReasonList title="조건이 붙은 이유" issues={flagged} />}
         </>
       )}
       {verdict === '불가' && (
         <>
-          <Heading title="진행할 수 없는 이유" />
+          <Heading title="진행이 어려운 이유" />
           <ReasonList issues={blocked.length > 0 ? blocked : flagged} />
           {actions.length > 0 && (
             <div className="flex flex-col gap-2">
@@ -64,8 +64,8 @@ export function ConditionsCard({ verdict, actions, issues, missing = [] }: Condi
       {verdict === '판단 불가' && (
         <>
           <Heading title="판단하려면 확인할 것" />
-          {missing.length > 0 && <p className="text-sm">모자란 정보: {missing.join(', ')}</p>}
-          {actions.length > 0 ? <ActionList actions={actions} /> : missing.length === 0 && <p className="text-sm">쟁점별 판정의 이유를 확인해 주세요.</p>}
+          {missing.length > 0 && <p className="text-sm">더 필요한 정보: {missing.join(', ')}</p>}
+          {actions.length > 0 ? <ActionList actions={actions} /> : missing.length === 0 && <p className="text-sm">아래 쟁점별 판정에서 이유를 확인해 주세요.</p>}
         </>
       )}
     </section>

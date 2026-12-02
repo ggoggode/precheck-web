@@ -1,5 +1,5 @@
 import { useRef, useState } from 'react'
-import { Link } from '@tanstack/react-router'
+import { Link, useNavigate } from '@tanstack/react-router'
 import { saveDemoReview, useRefreshReviews } from '@/entities/review'
 import { useRecordReview } from '@/entities/review-request'
 import {
@@ -55,7 +55,8 @@ export function PrecheckPage({ resumeId, initialDraft }: { resumeId?: string; in
   const start = useStartSession()
   const answer = useAnswerSession()
   const refreshReviews = useRefreshReviews()
-  const recordReview = useRecordReview()
+  const navigate = useNavigate()
+  const { recordReview, requesterSave } = useRecordReview()
   const inputRef = useRef<HTMLTextAreaElement>(null)
   // 처음 그릴 때 한 번만 읽는다 (페이지는 resumeId마다 새로 그려진다)
   const [resumed] = useState(() => fromPaused(resumeId ? readPausedReview(resumeId) : null))
@@ -70,7 +71,7 @@ export function PrecheckPage({ resumeId, initialDraft }: { resumeId?: string; in
   const [demo, setDemo] = useState(resumed?.demo ?? false)
   const [round, setRound] = useState(resumed?.round ?? 0)
   const [error, setError] = useState<string | null>(null)
-  const [notice, setNotice] = useState<string | null>(resumed ? '저장해 둔 검토를 이어서 합니다.' : null)
+  const [notice, setNotice] = useState<string | null>(resumed ? '저장해 둔 검토를 이어서 진행할게요.' : null)
 
   function finish(result: SessionResult, asked: string, answers: Record<string, string>, nextRound: number) {
     const next = result.step
@@ -95,7 +96,7 @@ export function PrecheckPage({ resumeId, initialDraft }: { resumeId?: string; in
   }
 
   function fail(cause: unknown) {
-    setError(cause instanceof Error ? cause.message : '알 수 없는 오류가 났습니다.')
+    setError(cause instanceof ApiError && cause.status === 0 ? '지금 연결이 원활하지 않아요.' : '검토하는 중에 문제가 생겼어요.')
     setStage('error')
   }
 
@@ -106,6 +107,7 @@ export function PrecheckPage({ resumeId, initialDraft }: { resumeId?: string; in
     setRound(0)
     setStep(null)
     setError(null)
+    requesterSave.reset()
     setStage('reading')
     start.mutate(asked, { onSuccess: (result) => finish(result, asked, {}, 1), onError: fail })
   }
@@ -121,9 +123,16 @@ export function PrecheckPage({ resumeId, initialDraft }: { resumeId?: string; in
         onSuccess: (result) => finish(result, question, answers, round + 1),
         onError: (cause) => {
           // 2번이 재시작돼 세션이 사라졌다. 처음 질문으로 다시 검토한다 (적은 답은 다시 물어본다)
+          // 이미 판정이 끝난 검토에 답을 또 보냈다 (다른 탭에서 먼저 끝냈거나 두 번 눌렀다). 다시 돌리면 같은 검토가 두 번 남으니 끝난 결과를 보여 준다
+          if (cause instanceof ApiError && cause.status === 409) {
+            discardPausedReview(sessionId)
+            void refreshReviews()
+            void navigate({ to: '/history/$sessionId', params: { sessionId } })
+            return
+          }
           if (cause instanceof ApiError && cause.status === 404) {
             discardPausedReview(sessionId)
-            setNotice('시간이 지나 세션이 끝났어요. 처음 질문으로 다시 검토합니다.')
+            setNotice('시간이 지나 검토가 끊겼어요. 처음 질문으로 다시 검토할게요.')
             submitQuestion(question)
             return
           }
@@ -161,7 +170,7 @@ export function PrecheckPage({ resumeId, initialDraft }: { resumeId?: string; in
         <StepBar stage={stage} />
         {demo && (
           <Badge variant="outline" role="status">
-            데모 모드 · 실제 판정이 아닙니다
+            예시 화면 · 실제 판정이 아니에요
           </Badge>
         )}
       </div>
@@ -182,6 +191,18 @@ export function PrecheckPage({ resumeId, initialDraft }: { resumeId?: string; in
         <p role="status" className="rounded-lg bg-accent px-3 py-2 text-sm text-accent-foreground">
           {notice}
         </p>
+      )}
+
+      {/* 판정은 끝났지만 요청자를 3번에 저장하지 못했다. 그대로 두면 다른 PC의 검토함에서 요청자가 비어 보인다 */}
+      {stage === 'done' && requesterSave.failed && requesterOrNull && (
+        <div role="alert" className="flex items-center justify-between gap-4 rounded-lg border border-destructive/30 bg-destructive/5 p-4">
+          <p className="text-sm">
+            요청자({requesterOrNull})를 저장하지 못했어요. 지금은 이 기기에서만 보여요. 잠시 뒤 다시 저장해 주세요.
+          </p>
+          <Button variant="outline" size="sm" onClick={requesterSave.retry} disabled={requesterSave.retrying}>
+            {requesterSave.retrying ? '저장 중…' : '다시 저장'}
+          </Button>
+        </div>
       )}
 
       {stage === 'reading' && <ProgressPanel title="요청을 읽고 판단에 필요한 정보를 확인하고 있어요" />}
@@ -215,8 +236,8 @@ export function PrecheckPage({ resumeId, initialDraft }: { resumeId?: string; in
 
       {stage === 'error' && (
         <section role="alert" className="flex flex-col gap-3 rounded-2xl border border-destructive/30 bg-destructive/5 p-5">
-          <h2 className="font-semibold">검토를 끝내지 못했어요</h2>
-          <p className="text-sm">{error} 세션 서버가 켜져 있는지 확인해 주세요.</p>
+          <h2 className="font-semibold">검토를 마치지 못했어요</h2>
+          <p className="text-sm">{error} 잠시 뒤 다시 시도해 주세요.</p>
           <div className="flex gap-2">
             <Button onClick={() => submitQuestion(question)}>다시 시도</Button>
             <Button variant="outline" onClick={edit}>

@@ -24,7 +24,7 @@ export interface RegulationUpdate {
   base: string
   kind: UpdateKind
   title: string
-  /** "안내서 2025-07 판이 2024-11 판을 대체합니다." 같은 한 줄 요약 */
+  /** "안내서 2025-07 판이 2024-11 판을 대신해요." 같은 한 줄 요약 */
   summary: string
   /** "현행 · 개인정보 보호법" */
   meta: string
@@ -50,8 +50,8 @@ const FEED_SIZE = 20
 
 function toSummary(doc: DocumentDto, replaces: DocumentDto | undefined): string {
   const head = `${sourceLabel(doc.source_type)} ${doc.version} 판이`
-  const body = replaces ? ` ${replaces.version} 판을 대체합니다.` : ' 지식베이스에 들어왔습니다.'
-  return head + body + (doc.status === 'pending' ? ' 아직 시행 전입니다.' : '')
+  const body = replaces ? ` ${replaces.version} 판을 대신해요.` : ' 새로 추가됐어요.'
+  return head + body + (doc.status === 'pending' ? ' 아직 시행 전이에요.' : '')
 }
 
 /** 문서 목록을 최신순 업데이트와 시행 예정 목록으로. today는 한국 날짜 "2026-11-22" */

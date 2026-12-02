@@ -43,7 +43,7 @@ export function QuestionComposer({ value, onChange, requester, onRequesterChange
             value={value}
             onChange={(event) => onChange(event.target.value)}
             onKeyDown={onKeyDown}
-            placeholder="궁금한 개인정보 처리 규정을 질문해 주세요."
+            placeholder="개인정보 처리와 관련해 궁금한 점을 편하게 적어 주세요."
             className="min-h-24 w-full resize-none bg-transparent text-base leading-relaxed outline-none placeholder:text-muted-foreground"
           />
           <div className="flex items-center justify-between gap-3 border-t pt-3">

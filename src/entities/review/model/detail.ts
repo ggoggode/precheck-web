@@ -1,6 +1,7 @@
 import type { LogDetailDto } from '../api/historyApi'
 import { toHistoryEntry, type HistoryEntry } from './history'
 import { isVerdict, type Verdict } from './verdict'
+import { toWarnings, withLawNames } from './warning'
 
 /** "이름: 값" 한 쌍 */
 export interface LabeledValue {
@@ -60,7 +61,7 @@ export interface ReviewDetail {
   documents: ReviewDocument[]
   branches: BranchOutcome[]
   warnings: string[]
-  /** 3번이 확인하지 못한 조건 */
+  /** 3번이 확인하지 못한 조건 (화면 글로 바꾼 이름) */
   missing: string[]
 }
 
@@ -92,6 +93,44 @@ const SLOT_LABEL: Record<SlotKey, string> = {
   ai_training: 'AI 학습',
   storage_location: '보관 위치',
   collection_channel: '수집 경로',
+}
+
+// 3번이 "확인하지 못한 조건"에만 쓰는 이름. 3번 이름에 2번 이름이 섞여 온다 (action: contract_adapter.py의 MISSING_NAME)
+const MISSING_ONLY_LABEL: Record<string, string> = {
+  data_origin: '정보 출처',
+  issue_type: '처리 유형',
+  issues: '처리 유형',
+  counterparty_use: '상대의 이용 방식',
+  counterparty_relation: '상대와의 관계',
+  purpose_relation: '당초 수집 목적과의 관련성',
+  storage: '보관·학습',
+}
+
+/** 확인하지 못한 조건의 이름을 화면 글로. 목록에 없으면(이미 한글 문구인 경우 포함) 그대로 */
+export function missingLabel(name: string): string {
+  return (SLOT_LABEL as Record<string, string>)[name] ?? MISSING_ONLY_LABEL[name] ?? name
+}
+
+/**
+ * 회신문의 "- storage_location"처럼 조건 이름만 적힌 줄을 화면 글로 바꾼다.
+ * 3번이 회신문을 만들 때 이름을 그대로 찍기 때문이다. 3번이 문구로 바꿔 주면 이 함수는 지운다.
+ */
+export function withSlotLabels(text: string): string {
+  return text.replace(/^([ \t]*-[ \t]*)([a-z_]+)[ \t]*$/gm, (line: string, bullet: string, name: string) => {
+    const label = missingLabel(name)
+    return label === name ? line : `${bullet}${label}`
+  })
+}
+
+/**
+ * 회신문은 담당자가 복사해 요청자·업체에 보내는 글이라, 서버끼리 쓰는 코드를 읽는 글로 바꾼다.
+ * - "- PIPA:26:1@v2023-09-15 개인정보 보호법 제26조 제1항 [의무]"처럼 근거 id 뒤에 이름이 이미 있는 줄은 id만 뺀다
+ * - "(근거: PIPA:26:1@v2023-09-15)"처럼 id만 있는 곳은 법 이름과 조·항으로 바꾼다 (법령이 아닌 근거 id는 그대로 둔다)
+ * 3번이 회신문을 읽는 글로 만들어 주면 이 함수는 지운다.
+ */
+export function toDocumentText(text: string): string {
+  const withoutListIds = text.replace(/^([ \t]*-[ \t]*)[A-Z][A-Z_]*:\S+[ \t]+(?=\S)/gm, '$1')
+  return withLawNames(withSlotLabels(withoutListIds))
 }
 
 /** 서버 값을 화면에 적을 글로 바꾼다. 적을 것이 없으면 null */
@@ -137,15 +176,15 @@ export function toReviewDetail(dto: LogDetailDto): ReviewDetail {
     actions: (response.actions ?? []).map((a) => ({ step: a.step, text: a.text, evidenceIds: a.evidence_ids ?? [] })),
     documents: DOCUMENT_KINDS.flatMap((kind) => {
       const text = documents[kind]
-      return text ? [{ kind, title: DOCUMENT_TITLE[kind], text }] : []
+      return text ? [{ kind, title: DOCUMENT_TITLE[kind], text: toDocumentText(text) }] : []
     }),
     branches: (response.branches ?? []).map((b) => ({
       condition: b.condition,
       verdict: isVerdict(b.verdict) ? b.verdict : null,
       note: b.note ?? '',
     })),
-    warnings: response.warnings ?? [],
-    missing: response.missing ?? [],
+    warnings: toWarnings(response.warnings ?? []),
+    missing: [...new Set((response.missing ?? []).map(missingLabel))],
   }
 }
 

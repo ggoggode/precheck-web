@@ -1,7 +1,7 @@
 import type { ReactNode } from 'react'
 import { ArrowRight, TriangleAlert } from 'lucide-react'
 import { BINDING_LABEL, BindingBadge, EvidenceCard, useEvidences, type Binding, type EvidenceLoad } from '@/entities/knowledge-base'
-import { evidenceIdsOf, VerdictBadge, type LabeledValue, type ReviewDetail } from '@/entities/review'
+import { evidenceIdLabel, evidenceIdsOf, VerdictBadge, type LabeledValue, type ReviewDetail } from '@/entities/review'
 import { DocumentEditor } from '@/features/edit-document'
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/shared/ui/tabs'
 
@@ -20,7 +20,7 @@ const TRIGGER_CLASS = 'px-3 data-active:text-primary after:bg-primary'
 export function ResultTabs({ sessionId, detail, seed, edited, canEdit }: ResultTabsProps) {
   const evidenceIds = evidenceIdsOf(detail)
   const evidences = useEvidences(evidenceIds)
-  const titleOf = (id: string) => evidences.find((load) => load.id === id)?.evidence?.title ?? id
+  const titleOf = (id: string) => evidences.find((load) => load.id === id)?.evidence?.title ?? evidenceIdLabel(id)
 
   return (
     <Tabs defaultValue="verdict" className="gap-4">
@@ -53,7 +53,7 @@ export function ResultTabs({ sessionId, detail, seed, edited, canEdit }: ResultT
         <EvidenceTab loads={evidences} />
       </TabsContent>
       <TabsContent value="inputs" className="flex flex-col gap-5">
-        <Block title="판정에 쓴 조건">{detail.inputs.length > 0 ? <LabeledList items={detail.inputs} /> : <p className="text-muted-foreground">기록된 조건이 없습니다.</p>}</Block>
+        <Block title="판정에 쓴 조건">{detail.inputs.length > 0 ? <LabeledList items={detail.inputs} /> : <p className="text-muted-foreground">기록된 조건이 없어요.</p>}</Block>
         {detail.obligations.length > 0 && (
           <Block title="확인할 의무">
             <ul className="list-disc pl-5">
@@ -113,14 +113,23 @@ function VerdictTab({ detail, titleOf }: { detail: ReviewDetail; titleOf: (id: s
   if (entry.outcome.kind === 'need-info') {
     return (
       <div className="flex flex-col gap-2 rounded-lg bg-muted p-4">
-        <p className="font-medium">사내 판정에 정보가 더 필요합니다</p>
-        <p className="text-sm">{entry.outcome.question ?? '정보가 모자라 판정하지 못했습니다.'}</p>
+        <p className="font-medium">판정하려면 정보가 조금 더 필요해요</p>
+        <p className="text-sm">{entry.outcome.question ?? '정보가 부족해 아직 판정하지 못했어요.'}</p>
         {detail.missing.length > 0 && <p className="text-xs text-muted-foreground">확인할 항목: {detail.missing.join(', ')}</p>}
       </div>
     )
   }
   return (
     <div className="flex flex-col gap-4">
+      {detail.missing.length > 0 && (
+        <p role="note" className="flex items-start gap-1.5 rounded-lg border border-amber-300 bg-amber-50 p-3 text-sm text-amber-950">
+          <TriangleAlert className="mt-0.5 size-4 shrink-0" aria-hidden />
+          <span>
+            <strong className="font-medium">확인하지 못한 조건: {detail.missing.join(', ')}</strong>
+            <br />이 조건은 확인되지 않은 채로 판정했어요. 확인되면 다시 검토해 주세요.
+          </span>
+        </p>
+      )}
       {detail.warnings.length > 0 && (
         <ul className="flex flex-col gap-1 rounded-lg border border-amber-300 bg-amber-50 p-3 text-sm text-amber-950">
           {detail.warnings.map((warning) => (
@@ -149,13 +158,8 @@ function VerdictTab({ detail, titleOf }: { detail: ReviewDetail; titleOf: (id: s
           </li>
         ))}
       </ul>
-      {detail.missing.length > 0 && (
-        <Block title="확인하지 못한 조건">
-          <p className="text-sm">{detail.missing.join(', ')}</p>
-        </Block>
-      )}
       {detail.branches.length > 0 && (
-        <Block title="조건에 따라 이렇게 달라집니다">
+        <Block title="조건에 따라 이렇게 달라져요">
           <ul className="flex flex-col gap-2">
             {detail.branches.map((branch) => (
               <li key={branch.condition} className="flex flex-wrap items-center gap-2 rounded-lg border p-3 text-sm">
@@ -193,7 +197,7 @@ function EvidenceTab({ loads }: { loads: EvidenceLoad[] }) {
       <ul className="flex flex-col gap-2">
         {loads.map((load) => (
           <li key={load.id}>
-            <EvidenceCard load={load} />
+            <EvidenceCard load={load} missingLabel={evidenceIdLabel(load.id)} />
           </li>
         ))}
       </ul>

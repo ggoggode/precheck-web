@@ -35,7 +35,7 @@ describe('validateAccountDraft', () => {
 
   it('이미 있는 사번은 대소문자·공백과 무관하게 막는다', () => {
     for (const employeeNo of ['KK0001', 'kk0001', ' Kk0001 ']) {
-      expect(validateAccountDraft({ ...DRAFT, employeeNo }, ['KK0001']).employeeNo).toBe('이미 있는 사번입니다.')
+      expect(validateAccountDraft({ ...DRAFT, employeeNo }, ['KK0001']).employeeNo).toBe('이미 사용 중인 사번이에요.')
     }
   })
 
@@ -106,15 +106,15 @@ describe('accountChangeBlock', () => {
   it('자기 계정은 다른 관리자가 있어도 사용 중지하거나 담당자로 바꿀 수 없다', () => {
     const me = account('A1', 'admin')
     const accounts = [me, account('A2', 'admin')]
-    expect(accountChangeBlock(accounts, me, 'A1', { role: 'admin', active: false })).toContain('자기 계정')
-    expect(accountChangeBlock(accounts, me, 'A1', { role: 'manager', active: true })).toContain('자기 계정')
+    expect(accountChangeBlock(accounts, me, 'A1', { role: 'admin', active: false })).toContain('내 계정')
+    expect(accountChangeBlock(accounts, me, 'A1', { role: 'manager', active: true })).toContain('내 계정')
     expect(accountChangeBlock(accounts, me, 'A1', { role: 'admin', active: true })).toBeNull()
   })
 
   it('마지막 관리자는 사용 중지하거나 담당자로 바꿀 수 없고, 다른 관리자가 있으면 된다', () => {
     const last = account('A1', 'admin')
-    expect(accountChangeBlock([last, account('M1', 'manager')], last, 'M1', { role: 'manager', active: true })).toContain('관리자가 한 명')
-    expect(accountChangeBlock([last, account('A2', 'admin', false)], last, 'M1', { role: 'admin', active: false })).toContain('관리자가 한 명')
+    expect(accountChangeBlock([last, account('M1', 'manager')], last, 'M1', { role: 'manager', active: true })).toContain('한 명은 있어야')
+    expect(accountChangeBlock([last, account('A2', 'admin', false)], last, 'M1', { role: 'admin', active: false })).toContain('한 명은 있어야')
     expect(accountChangeBlock([last, account('A2', 'admin')], last, 'M1', { role: 'manager', active: true })).toBeNull()
   })
 

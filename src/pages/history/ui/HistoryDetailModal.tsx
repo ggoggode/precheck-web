@@ -1,7 +1,7 @@
 import type { ReactNode } from 'react'
 import { Link } from '@tanstack/react-router'
 import { ArrowRight } from 'lucide-react'
-import { useHistoryDetail, VerdictBadge, type LabeledValue, type ReviewDetail } from '@/entities/review'
+import { evidenceIdLabel, useHistoryDetail, VerdictBadge, type LabeledValue, type ReviewDetail } from '@/entities/review'
 import { formatDateTime } from '@/shared/lib/date'
 import { Badge } from '@/shared/ui/badge'
 import { Button } from '@/shared/ui/button'
@@ -20,7 +20,7 @@ export function HistoryDetailModal({ id, onClose }: { id: number | null; onClose
       open={id !== null}
       onClose={onClose}
       size="lg"
-      title="점검 상세"
+      title="검토 상세"
       description={entry ? [formatDateTime(entry.createdAt), entry.counterparty, entry.subVendor && `하위 업체 ${entry.subVendor}`].filter(Boolean).join(' · ') : undefined}
       footer={
         entry && (
@@ -36,7 +36,7 @@ export function HistoryDetailModal({ id, onClose }: { id: number | null; onClose
       {detail.isPending && <Skeleton className="h-80 w-full" />}
       {detail.isError && (
         <div role="alert" className="flex items-center justify-between gap-4 rounded-lg border border-destructive/30 bg-destructive/5 p-4">
-          <p>점검 내용을 불러오지 못했습니다.</p>
+          <p>검토 내용을 불러오지 못했어요.</p>
           <Button variant="outline" size="sm" onClick={() => detail.refetch()}>
             다시 시도
           </Button>
@@ -57,11 +57,11 @@ function DetailBody({ detail }: { detail: ReviewDetail }) {
 
       <Section title="최종 결과">
         <div className="flex flex-wrap items-center gap-2">
-          {entry.outcome.kind === 'verdict' ? <VerdictBadge verdict={entry.outcome.verdict} /> : <Badge variant="outline">되물음</Badge>}
+          {entry.outcome.kind === 'verdict' ? <VerdictBadge verdict={entry.outcome.verdict} /> : <Badge variant="outline">정보 필요</Badge>}
           {!entry.internalEnabled && <Badge variant="outline">사내 현황 미반영</Badge>}
         </div>
         {entry.outcome.kind === 'need-info' && (
-          <p className="mt-2 break-keep text-muted-foreground">{entry.outcome.question ?? '정보가 모자라 판정하지 못했습니다.'}</p>
+          <p className="mt-2 break-keep text-muted-foreground">{entry.outcome.question ?? '정보가 부족해 아직 판정하지 못했어요.'}</p>
         )}
       </Section>
 
@@ -199,9 +199,9 @@ function EvidenceIds({ ids }: { ids: string[] }) {
     <p className="flex flex-wrap items-center gap-1 text-xs text-muted-foreground">
       근거
       {ids.map((id) => (
-        <code key={id} className="rounded bg-muted px-1.5 py-0.5">
-          {id}
-        </code>
+        <span key={id} className="rounded bg-muted px-1.5 py-0.5">
+          {evidenceIdLabel(id)}
+        </span>
       ))}
     </p>
   )

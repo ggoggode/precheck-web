@@ -47,7 +47,7 @@ export function HistoryPage() {
     <div className="flex flex-col gap-6">
       <PageHeader
         title={isManager ? '검토함' : '내 검토'}
-        description={isManager ? '모든 검토가 여기에 모입니다. AI 판정을 확인하고 검토 상태와 최종 판정을 남겨 주세요.' : '내가 검토한 건과 담당자에게 확인을 요청한 건입니다.'}
+        description={isManager ? '모든 검토가 여기에 모여요. AI 판정을 확인하고 검토 상태와 최종 판정을 남겨 주세요.' : '내가 검토한 건과 담당자에게 확인을 요청한 건이에요.'}
         action={
           <Button asChild>
             <Link to="/">
@@ -76,7 +76,7 @@ export function HistoryPage() {
       </div>
 
       {history.isError && (
-        <LoadError what="점검 기록" hint={rows.length > 0 ? '이 브라우저에 남은 검토만 보입니다. 판정 서버가 켜져 있는지 확인해 주세요.' : '판정 서버가 켜져 있는지 확인해 주세요.'} onRetry={() => history.refetch()} />
+        <LoadError what="검토 기록" hint={rows.length > 0 ? '지금은 이 기기에 남아 있는 검토만 보여요. 잠시 뒤 다시 시도해 주세요.' : undefined} onRetry={() => history.refetch()} />
       )}
       {history.isPending && rows.length === 0 ? (
         <Skeleton className="h-64 w-full" />
@@ -94,10 +94,10 @@ export function HistoryPage() {
 function EmptyInbox({ hasAny, filterLabel }: { hasAny: boolean; filterLabel: string }) {
   return (
     <div className="flex flex-col items-center gap-3 rounded-xl border border-dashed py-14 text-center">
-      <p className="font-medium">{hasAny ? `${filterLabel} 건이 없습니다` : '아직 검토가 없습니다'}</p>
+      <p className="font-medium">{hasAny ? `${filterLabel} 건이 없어요` : '아직 검토가 없어요'}</p>
       {!hasAny && (
         <>
-          <p className="text-sm text-muted-foreground">첫 검토요청을 보내면 여기에 판정 결과가 쌓입니다.</p>
+          <p className="text-sm text-muted-foreground">첫 검토요청을 보내면 여기에 판정 결과가 쌓여요.</p>
           <Button asChild>
             <Link to="/">새 검토요청</Link>
           </Button>
@@ -135,7 +135,7 @@ function NeedInfoCell({ row, question }: { row: InboxRow; question: string | nul
   const navigate = useNavigate()
   return (
     <div className="flex flex-col items-start gap-1.5">
-      <p className="text-xs text-muted-foreground">{question ?? '정보가 모자라 판정하지 못했습니다.'}</p>
+      <p className="text-xs text-muted-foreground">{question ?? '정보가 부족해 아직 판정하지 못했어요.'}</p>
       {question && (
         <Button
           variant="outline"
@@ -185,7 +185,7 @@ function InboxTable({ rows, onOpen }: { rows: InboxRow[]; onOpen: (row: InboxRow
                 {row.question}
               </button>
               <div className="mt-1 flex flex-wrap gap-1">
-                {row.demo && <Badge variant="outline">데모</Badge>}
+                {row.demo && <Badge variant="outline">예시</Badge>}
                 {!row.internalEnabled && <Badge variant="outline">사내 현황 미반영</Badge>}
               </div>
             </TableCell>
@@ -201,7 +201,7 @@ function InboxTable({ rows, onOpen }: { rows: InboxRow[]; onOpen: (row: InboxRow
               {row.outcome?.kind === 'verdict' ? (
                 <VerdictBadge verdict={row.outcome.verdict} />
               ) : row.outcome ? (
-                <Badge variant="outline">되물음</Badge>
+                <Badge variant="outline">정보 필요</Badge>
               ) : (
                 <span className="text-muted-foreground">-</span>
               )}

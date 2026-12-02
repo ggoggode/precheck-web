@@ -1,3 +1,4 @@
+import { josa } from '@/shared/lib/josa'
 import { useState, type FormEvent } from 'react'
 import {
   EMPTY_SUBCONTRACTOR_DRAFT,
@@ -37,7 +38,7 @@ export function SubcontractorsModal({ vendor, onClose }: { vendor: Vendor; onClo
       open
       onClose={onClose}
       title="재수탁사"
-      description={`${vendor.name}이(가) 업무를 다시 맡긴 업체입니다. 재위탁·국외 이전 판정이 이 값을 씁니다.`}
+      description={`${josa(vendor.name, '이/가')} 업무를 다시 맡긴 업체예요. 재위탁·국외 이전 판정에 쓰여요.`}
       footer={
         <Button variant="outline" onClick={onClose}>
           닫기
@@ -45,7 +46,7 @@ export function SubcontractorsModal({ vendor, onClose }: { vendor: Vendor; onClo
       }
     >
       <div className="flex flex-col gap-4">
-        {subs.length === 0 && editing === null && <p className="rounded-lg border border-dashed p-4 text-sm text-muted-foreground">등록된 재수탁사가 없습니다.</p>}
+        {subs.length === 0 && editing === null && <p className="rounded-lg border border-dashed p-4 text-sm text-muted-foreground">등록된 재수탁사가 없어요.</p>}
 
         {subs.length > 0 && (
           <ul className="flex flex-col gap-2">
@@ -146,18 +147,18 @@ function SubcontractorForm({ vendorName, sub, existingNames, onClose }: Subcontr
         <Input id="sub-service" autoComplete="off" value={draft.service} onChange={(event) => set('service', event.target.value)} aria-invalid={Boolean(shown.service)} aria-describedby={shown.service ? 'sub-service-error' : undefined} placeholder="예: 상담 내용 AI 요약" className="h-9 bg-card" />
       </Field>
       <div className="grid gap-4 sm:grid-cols-2">
-        <Field id="sub-storage" label="보관 위치" hint="해외인데 계약상 국외 이전이 불가면 불가로 판정합니다.">
+        <Field id="sub-storage" label="보관 위치" hint="해외에 보관하는데 계약상 국외 이전이 불가라면 불가로 판정해요.">
           <select id="sub-storage" value={draft.storageLocation} onChange={(event) => set('storageLocation', event.target.value as StorageLocation)} className={`${SELECT_CLASS} bg-card`}>
             {STORAGE_OPTIONS.map((option) => (
               <option key={option}>{option}</option>
             ))}
           </select>
         </Field>
-        <Field id="sub-consented" label="당사 동의일 (선택)" error={shown.consentedAt} hint="비우면 동의 전입니다.">
+        <Field id="sub-consented" label="당사 동의일 (선택)" error={shown.consentedAt} hint="비워 두면 동의 전으로 봐요.">
           <Input id="sub-consented" type="date" value={draft.consentedAt} onChange={(event) => set('consentedAt', event.target.value)} aria-invalid={Boolean(shown.consentedAt)} aria-describedby={shown.consentedAt ? 'sub-consented-error' : undefined} className="h-9 bg-card" />
         </Field>
       </div>
-      <Field id="sub-disclosed" label="처리방침 공개" hint="같은 재수탁사를 쓰는 다른 수탁사에도 함께 적용됩니다.">
+      <Field id="sub-disclosed" label="처리방침 공개" hint="같은 재수탁사를 쓰는 다른 수탁사에도 함께 적용돼요.">
         <select id="sub-disclosed" value={draft.disclosed ? 'on' : 'off'} onChange={(event) => set('disclosed', event.target.value === 'on')} className={`${SELECT_CLASS} bg-card`}>
           <option value="on">공개</option>
           <option value="off">미공개</option>

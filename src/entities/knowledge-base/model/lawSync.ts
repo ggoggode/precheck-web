@@ -34,9 +34,9 @@ export function isLawSyncFinished(status: LawSyncStatus): boolean {
 
 const STAGE_LABEL: Record<string, string> = {
   fetch: '국가법령정보센터에서 법령을 받아오는 중',
-  parse: '조문을 나누는 중',
-  chunk: '조문을 나누는 중',
-  embed: '지식베이스에 반영하는 중',
+  parse: '조문을 정리하는 중',
+  chunk: '조문을 정리하는 중',
+  embed: '규정 자료에 반영하는 중',
 }
 
 const LAW_LABEL: Record<string, string> = {
@@ -61,9 +61,9 @@ export function articleLabel(key: string): string {
 
 /** 진행 상태 한 줄 */
 export function lawSyncMessage(job: LawSyncJob): string {
-  if (job.status === 'queued') return '최신화를 준비하고 있습니다.'
-  if (job.status === 'running') return `${STAGE_LABEL[job.stage ?? ''] ?? '법령을 최신화하는 중'}입니다.`
-  if (job.status === 'failed') return '최신화하지 못했습니다. 지식베이스는 그대로입니다.'
-  if (job.changedArticles.length === 0) return '모든 법령이 최신 상태입니다. 바뀐 조문이 없습니다.'
-  return `조문 ${job.changedArticles.length}개가 바뀌어 지식베이스에 반영했습니다.`
+  if (job.status === 'queued') return '최신화를 준비하고 있어요.'
+  if (job.status === 'running') return `${STAGE_LABEL[job.stage ?? ''] ?? '법령을 최신화하는 중'}이에요.`
+  if (job.status === 'failed') return '최신화를 마치지 못했어요. 기존 규정 자료는 그대로 유지돼요.'
+  if (job.changedArticles.length === 0) return '모든 법령이 이미 최신이에요. 바뀐 조문이 없어요.'
+  return `조문 ${job.changedArticles.length}개가 바뀌어 규정 자료에 반영했어요.`
 }
