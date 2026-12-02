@@ -1,0 +1,62 @@
+# 배포용 nginx 설정 예시. 실제 배포에 쓰는 설정이 아니라, 맞춰야 할 조건을 적어 둔 것이다.
+# 실제 설정과 대조해 다른 곳이 있으면 이 파일을 고친다. 주소(upstream)는 환경에 맞게 바꾼다.
+#
+# 맞춰야 할 조건
+# 1. 웹은 같은 주소의 /api/session, /api/action, /api/kb만 부른다 (개발에서는 vite.config.ts의 프록시가 같은 일을 한다)
+# 2. 1번(kb)은 인증이 없다. 웹이 쓰는 조회 두 개만 통과시키고 나머지(법령 동기화 등)는 막는다.
+#    법령 최신화는 3번의 /admin/laws/sync가 관리자 확인 뒤 1번을 대신 부른다
+# 3. 서버의 API 문서(/docs, /redoc, /openapi.json)는 밖에 열지 않는다
+# 4. 서버에 닿지 못하면 503과 PROXY_UNREACHABLE을 돌려준다. 웹(src/shared/api/http.ts)이 이것을 보고 "연결이 원활하지 않아요"로 안내한다
+# 5. 검토 한 번이 10초 넘게 걸릴 수 있어 2번의 응답 대기 시간을 넉넉히 둔다
+
+upstream kb      { server 127.0.0.1:8000; }
+upstream session { server 127.0.0.1:8001; }
+upstream action  { server 127.0.0.1:8002; }
+
+server {
+    listen 80;
+
+    proxy_set_header Host              $host;
+    proxy_set_header X-Forwarded-For   $proxy_add_x_forwarded_for;
+    proxy_set_header X-Forwarded-Proto $scheme;
+    proxy_intercept_errors off;
+
+    error_page 502 504 = @unreachable;
+    location @unreachable {
+        default_type application/json;
+        return 503 '{"error":{"code":"PROXY_UNREACHABLE","message":"upstream unreachable"}}';
+    }
+
+    # 3. API 문서는 막는다 (아래 접두사 location보다 먼저 맞는다)
+    location ~ ^/api/(kb|session|action)/(docs|redoc|openapi\.json) {
+        return 404;
+    }
+
+    # 2. 1번은 조회 두 개만
+    location = /api/kb/kb/documents {
+        limit_except GET { deny all; }
+        proxy_pass http://kb/kb/documents;
+    }
+    location ~ ^/api/kb/kb/chunks/([^/]+)$ {
+        limit_except GET { deny all; }
+        proxy_pass http://kb/kb/chunks/$1;
+    }
+    location /api/kb/ {
+        return 404;
+    }
+
+    location /api/session/ {
+        proxy_read_timeout 180s;
+        proxy_pass http://session/;
+    }
+
+    location /api/action/ {
+        proxy_pass http://action/;
+    }
+
+    # 웹을 nginx에서 직접 줄 때만 쓴다 (S3 + CloudFront로 주면 이 블록은 뺀다)
+    location / {
+        root /usr/share/nginx/html;
+        try_files $uri /index.html;
+    }
+}
