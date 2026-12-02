@@ -11,6 +11,7 @@ import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@
 import { AccountCreateModal } from './AccountCreateModal'
 import { AccountEditModal } from './AccountEditModal'
 import { PasswordResetModal } from './PasswordResetModal'
+import { RolePermissionTable } from './RolePermissionTable'
 
 type Open = { kind: 'create' } | { kind: 'edit'; id: string } | { kind: 'password'; id: string } | null
 
@@ -82,6 +83,8 @@ export function AccountsPage() {
           </TableBody>
         </Table>
       )}
+
+      <RolePermissionTable />
 
       {open?.kind === 'create' && <AccountCreateModal existingIds={rows.map((row) => row.id)} onClose={close} />}
       {open?.kind === 'edit' && target && <AccountEditModal account={target} accounts={rows} meId={user.id} onClose={close} />}

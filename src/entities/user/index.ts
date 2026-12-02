@@ -12,3 +12,4 @@ export {
   type AccountDraftErrors,
 } from './model/account'
 export { isRole, ROLE_LABEL, ROLES, type Role, type User } from './model/user'
+export { PERMISSIONS, type Permission } from './model/permission'
