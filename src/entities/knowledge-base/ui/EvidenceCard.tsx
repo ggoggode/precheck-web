@@ -16,7 +16,7 @@ export function EvidenceCard({ load }: { load: EvidenceLoad }) {
   if (!evidence) {
     return (
       <div className="rounded-lg border border-dashed p-3 text-sm text-muted-foreground">
-        {load.notFound ? '지식베이스에서 찾을 수 없는 근거입니다' : '근거 원문을 불러오지 못했습니다'}
+        {load.notFound ? '지금은 찾을 수 없는 근거예요' : '근거 원문을 불러오지 못했어요'}
         <code className="ml-2 rounded bg-muted px-1.5 py-0.5 text-xs">{load.id}</code>
       </div>
     )
@@ -39,7 +39,7 @@ export function EvidenceCard({ load }: { load: EvidenceLoad }) {
         {evidence.outdated && (
           <p role="note" className="flex items-center gap-1.5 text-xs text-amber-900">
             <TriangleAlert className="size-3.5" aria-hidden />
-            현행이 아닌 근거입니다. 바뀐 내용을 다시 확인해 주세요.
+            현행이 아닌 근거예요. 바뀐 내용을 다시 확인해 주세요.
           </p>
         )}
       </div>

@@ -79,10 +79,10 @@ export function demoFollowup(sessionId: string, question: string): FollowupDto {
   return {
     session_id: sessionId,
     answer: changesFacts
-      ? '질문하신 내용은 처음 검토한 조건과 달라서 판정이 바뀔 수 있습니다. 바뀐 내용을 넣어 다시 검토해 주세요.'
-      : '데모 답변입니다. 판정에 쓴 근거 기준으로 보면, 진행 조건을 모두 갖춘 뒤 진행하시면 됩니다. 실제 서버에 연결하면 근거를 들어 답합니다.',
+      ? '질문하신 내용은 처음 검토한 조건과 달라서 판정이 바뀔 수 있어요. 바뀐 내용을 넣어 다시 검토해 주세요.'
+      : '예시 답변이에요. 판정에 쓴 근거를 기준으로 보면, 진행 조건을 모두 갖춘 뒤 진행하시면 돼요. 실제 검토에서는 근거를 들어 답해 드려요.',
     evidences: [{ chunk_id: 'PIPA:17:1@v2024-03-15', source_title: '개인정보 보호법', article: '제17조 제1항', binding: 'mandatory' }],
     needs_rereview: changesFacts,
-    rereview_reason: changesFacts ? '처음 검토와 다른 사실이 질문에 들어 있습니다.' : null,
+    rereview_reason: changesFacts ? '처음 검토와 다른 내용이 질문에 들어 있어요.' : null,
   }
 }

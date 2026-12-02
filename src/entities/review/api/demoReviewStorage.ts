@@ -53,7 +53,7 @@ export function saveDemoReview(sessionId: string, question: string, counterparty
         reply: `안녕하세요, 개인정보 담당자입니다.\n\n요청하신 "${question}" 건은 조건부 가능으로 검토했습니다.\n\n${name}가 당첨자 정보를 자기 마케팅에도 쓰기 때문에 위탁이 아니라 제3자 제공에 해당합니다. 진행 전에 아래를 처리해 주세요.\n1. 회원에게 제공받는 자·목적·항목을 알리고 별도 동의를 받아 주세요.\n2. ${name} 제휴 계약에 제공 조항을 추가해 주세요.\n3. 홍보 문자는 광고 수신에 동의한 회원에게만 보내 주세요.`,
       },
       branches: [],
-      warnings: ['데모 데이터로 만든 판정입니다. 실제 사내 현황과 대조하지 않았습니다.'],
+      warnings: ['예시로 만든 판정이에요. 실제 사내 현황과는 대조하지 않았어요.'],
     },
   }
   store.set((prev) => ({ ...prev, [sessionId]: detail }))

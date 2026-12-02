@@ -24,7 +24,7 @@ export function AccountsPage() {
   if (!isAdmin) {
     return (
       <div className="rounded-xl border border-dashed p-14 text-center">
-        <p className="font-medium">관리자만 볼 수 있는 화면입니다</p>
+        <p className="font-medium">관리자만 볼 수 있는 화면이에요</p>
         <p className="mt-1 text-sm text-muted-foreground">계정 관리가 필요하면 관리자에게 요청해 주세요.</p>
       </div>
     )
@@ -39,7 +39,7 @@ export function AccountsPage() {
     <div className="flex flex-col gap-6">
       <PageHeader
         title="계정 관리"
-        description="로그인할 수 있는 계정과 역할을 관리합니다."
+        description="로그인할 수 있는 계정과 역할을 관리해요."
         action={
           <Button onClick={() => { setNotice(null); setOpen({ kind: 'create' }) }} disabled={!accounts.data}>
             <UserPlus data-icon="inline-start" aria-hidden />
@@ -55,7 +55,7 @@ export function AccountsPage() {
       )}
 
       {accounts.isPending && <Skeleton className="h-48 w-full" />}
-      {accounts.isError && <LoadError what="계정 목록" hint="판정 서버(3번)가 켜져 있는지 확인해 주세요." onRetry={() => accounts.refetch()} />}
+      {accounts.isError && <LoadError what="계정 목록" onRetry={() => accounts.refetch()} />}
       {accounts.data && (
         <Table>
           <TableHeader>
@@ -91,7 +91,7 @@ export function AccountsPage() {
           onClose={close}
           onDone={(done) => {
             close()
-            setNotice(`${done.name} (${done.id})의 비밀번호를 바꿨습니다.`)
+            setNotice(`${done.name} (${done.id})의 비밀번호를 바꿨어요.`)
           }}
         />
       )}

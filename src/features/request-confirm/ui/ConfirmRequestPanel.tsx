@@ -36,8 +36,8 @@ export function ConfirmRequestPanel({ sessionId, seed, request, process, aiVerdi
           </h2>
           <p className="text-sm text-muted-foreground">
             {suggested
-              ? `${aiVerdict ?? '판정 결과'}이라 개인정보 담당자가 판정과 해야 할 일을 한 번 더 확인하는 것이 좋습니다.`
-              : '가능으로 나왔지만 확실히 하고 싶으면 담당자에게 확인을 요청하세요.'}
+              ? `${aiVerdict ?? '판정 결과'}이라 개인정보 담당자가 판정과 해야 할 일을 한 번 더 확인하는 것이 좋아요.`
+              : '가능으로 나왔지만, 확실히 하고 싶다면 담당자에게 확인을 요청해 보세요.'}
           </p>
         </div>
         <label htmlFor="confirm-message" className="text-xs font-medium">
@@ -50,7 +50,7 @@ export function ConfirmRequestPanel({ sessionId, seed, request, process, aiVerdi
         </Button>
         {requesting.isError && (
           <p role="alert" className="text-sm text-destructive">
-            요청하지 못했습니다. 판정 서버가 켜져 있는지 확인하고 다시 눌러 주세요.
+            요청하지 못했어요. 잠시 뒤 다시 시도해 주세요.
           </p>
         )}
       </section>
@@ -83,7 +83,7 @@ export function ConfirmRequestPanel({ sessionId, seed, request, process, aiVerdi
               {process?.savedBy ?? '담당자'}{process && ` · ${formatDateTime(new Date(process.savedAt))}`}
             </span>
           </div>
-          <p className="text-sm leading-relaxed whitespace-pre-wrap">{request.reply ?? '담당자가 판정을 확인했습니다.'}</p>
+          <p className="text-sm leading-relaxed whitespace-pre-wrap">{request.reply ?? '담당자가 판정을 확인했어요.'}</p>
         </div>
       )}
     </section>

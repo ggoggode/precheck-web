@@ -105,7 +105,7 @@ export function AnswerForm({ known, questions, round, pending, initialAnswers, o
 
       <div className="flex flex-wrap items-center justify-between gap-3 border-t pt-4">
         <p className="text-xs text-muted-foreground">
-          모르면 요청자에게 물어보고 나중에 이어서 답해도 돼요 (자동 저장). {MAX_ASK_ROUNDS}회가 지나면 지금 정보로 검토합니다.
+          모르는 내용은 요청자에게 물어본 뒤 이어서 답해도 돼요. 적은 내용은 자동으로 저장돼요. 추가 질문이 {MAX_ASK_ROUNDS}회를 넘으면 지금까지의 정보로 검토해요.
         </p>
         <div className="ml-auto flex flex-wrap gap-2">
           {askMessage && <CopyButton text={askMessage} label="요청자에게 물어볼 메시지 복사" />}

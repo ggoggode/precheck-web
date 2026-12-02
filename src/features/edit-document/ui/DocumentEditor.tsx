@@ -14,12 +14,12 @@ interface DocumentEditorProps {
   edited: Record<string, string>
 }
 
-/** 회신문을 고친다. 고친 글은 바로 저장되고, 완료로 저장할 때 내부 회신문이 요청자에게 간다 */
+/** 회신문을 고친다. 고친 글은 바로 저장된다. 메신저 전송은 없고 담당자가 복사해 직접 보낸다 */
 export function DocumentEditor({ sessionId, seed, documents, edited }: DocumentEditorProps) {
-  if (documents.length === 0) return <p className="text-sm text-muted-foreground">이 검토에는 만들어진 문서가 없습니다.</p>
+  if (documents.length === 0) return <p className="text-sm text-muted-foreground">이 검토에는 만들어진 문서가 없어요.</p>
   return (
     <div className="flex flex-col gap-3">
-      <p className="text-xs text-muted-foreground">고친 내용은 바로 저장됩니다. 담당자 확인에서 '답변 완료하고 회신 보내기'를 누르면 내부 회신문이 요청자에게 전달됩니다.</p>
+      <p className="text-xs text-muted-foreground">고친 내용은 바로 저장돼요. 메신저로 자동 전송되지는 않으니, 복사해서 직접 보내 주세요.</p>
       <Tabs defaultValue={documents[0].kind}>
         <TabsList>
           {documents.map((doc) => (

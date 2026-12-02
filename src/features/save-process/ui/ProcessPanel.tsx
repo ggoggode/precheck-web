@@ -35,7 +35,7 @@ function ProcessForm({ sessionId, seed, process, request, aiVerdict, reply, noti
   const [chosen, setChosen] = useState<string>(savedFinal ?? '')
   const dirty = status !== savedStatus || (chosen || null) !== savedFinal
   const done = status === DONE_STATUS
-  // 확인 요청이 있으면 완료할 때 요청자에게 회신한다
+  // 확인 요청이 있으면 완료할 때 회신문을 기록에 남긴다. 요청자는 이 화면에서 본다 (메신저 전송은 없다)
   const replies = done && request !== null
   const saving = useSaveProcess(sessionId)
 
@@ -44,7 +44,7 @@ function ProcessForm({ sessionId, seed, process, request, aiVerdict, reply, noti
     setNotice('')
     saving.mutate(
       { seed, status, finalVerdict, reply: replies ? reply : (request?.reply ?? null), by: user },
-      { onSuccess: () => setNotice(replies ? '답변 완료로 저장하고 요청자에게 회신을 보냈어요' : done ? '답변 완료로 저장했어요' : '검토 상태를 저장했어요') },
+      { onSuccess: () => setNotice(replies ? '답변 완료로 저장하고 회신을 남겼어요. 메신저로는 보내지 않으니 직접 전달해 주세요' : done ? '답변 완료로 저장했어요' : '검토 상태를 저장했어요') },
     )
   }
 
@@ -58,7 +58,7 @@ function ProcessForm({ sessionId, seed, process, request, aiVerdict, reply, noti
           {request && `${request.requestedBy.dept} ${request.requestedBy.name} · ${formatDateTime(new Date(request.requestedAt))} 요청`}
           {request && process?.savedBy && ' · '}
           {process?.savedBy && `마지막 저장 ${process.savedBy} · ${formatDateTime(new Date(process.savedAt))}`}
-          {!request && !process && 'AI 판정을 확인하고 최종 판정을 남겨 주세요. 요청자에게 다시 물어보는 중이면 요청자 확인 중으로 두세요'}
+          {!request && !process && 'AI 판정을 확인하고 최종 판정을 남겨 주세요. 요청자에게 다시 물어보는 중이라면 요청자 확인 중으로 두시면 돼요'}
         </span>
       </div>
       {request?.message && (
@@ -117,13 +117,13 @@ function ProcessForm({ sessionId, seed, process, request, aiVerdict, reply, noti
         <div className="ml-auto flex items-center gap-3">
           {dirty && <span className="text-xs text-amber-900">저장하지 않은 변경이 있어요</span>}
           <Button onClick={save} disabled={!dirty || saving.isPending}>
-            {saving.isPending ? '저장 중…' : replies ? '답변 완료하고 회신 보내기' : done ? '답변 완료로 저장' : '저장'}
+            {saving.isPending ? '저장 중…' : replies ? '답변 완료하고 회신 남기기' : done ? '답변 완료로 저장' : '저장'}
           </Button>
         </div>
       </div>
       {saving.isError && (
         <p role="alert" className="text-sm text-destructive">
-          저장하지 못했습니다. 판정 서버가 켜져 있는지 확인하고 다시 저장해 주세요.
+          저장하지 못했어요. 잠시 뒤 다시 시도해 주세요.
         </p>
       )}
       {notice && (

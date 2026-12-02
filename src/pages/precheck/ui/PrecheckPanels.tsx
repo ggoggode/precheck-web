@@ -32,7 +32,7 @@ export function StepBar({ stage }: { stage: 'reading' | 'ask' | 'judging' | 'don
   )
 }
 
-const TASKS = ['법령·안내서·판례에서 근거 찾기', '근거가 현행인지 확인하기', '처리 유형 분류하기', '사내 계약·동의 현황과 대조하기'] as const
+const TASKS = ['법령·안내서·판례에서 근거 찾기', '근거가 지금도 유효한지 확인하기', '어떤 처리에 해당하는지 살펴보기', '사내 계약·동의 현황과 대조하기'] as const
 // 서버는 검색→검증→분류→사내 판정을 한 번에 돌려준다. 기다리는 동안 단계를 차례로 보여준다
 const TASK_INTERVAL_MS = 2500
 
@@ -101,9 +101,9 @@ export function ResultPanel({ step, onRetryWithInfo, initialDraft, onDraftChange
     return (
       <section aria-labelledby="result-title" className="flex flex-col gap-4 rounded-2xl border bg-card p-5 shadow-float">
         <h2 id="result-title" className="font-semibold">
-          근거 검증까지 끝났어요
+          근거 확인까지 마쳤어요
         </h2>
-        <p className="rounded-lg bg-muted p-3 text-sm">사내 판정 연동이 꺼져 있어 근거 검증과 처리 유형 분류까지만 했습니다. 근거 {step.evidenceCount}건을 찾았습니다.</p>
+        <p className="rounded-lg bg-muted p-3 text-sm">지금은 사내 현황과 대조한 판정을 할 수 없어, 근거 확인과 처리 유형 분류까지만 진행했어요. 근거 {step.evidenceCount}건을 찾았어요.</p>
         {resultLink}
       </section>
     )
@@ -154,14 +154,14 @@ function NeedInfoPanel({ question, askMessage, initialDraft, onDraftChange, onSu
     <section aria-labelledby="need-info-title" className="flex flex-col gap-3 rounded-2xl border bg-card p-5 shadow-float">
       <Badge className="bg-secondary text-secondary-foreground">추가 정보</Badge>
       <h2 id="need-info-title" className="font-semibold">
-        사내 판정에 정보가 더 필요해요
+        판정하려면 정보가 조금 더 필요해요
       </h2>
       <div className="flex flex-wrap items-center justify-between gap-2">
         <p className="text-sm">{question}</p>
         <CopyButton text={askMessage} label="요청자에게 물어볼 메시지 복사" />
       </div>
       <label htmlFor="need-info-answer" className="text-xs font-medium text-muted-foreground">
-        알고 있는 내용을 적어 주세요. 처음 질문에 붙여 다시 검토합니다. 모르면 확인한 뒤 이어서 적어도 돼요 (자동 저장).
+        알고 계신 내용을 적어 주세요. 처음 질문에 덧붙여 다시 검토해요. 모르는 내용은 확인한 뒤 이어서 적어도 돼요. 적은 내용은 자동으로 저장돼요.
       </label>
       <Textarea
         id="need-info-answer"

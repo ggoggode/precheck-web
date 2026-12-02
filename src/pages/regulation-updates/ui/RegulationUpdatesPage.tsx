@@ -63,7 +63,7 @@ export function RegulationUpdatesPage() {
     <div className="flex flex-col gap-6">
       <PageHeader
         title="규정 업데이트"
-        description="지식베이스에 새로 들어온 법령·안내서·사례와, 그 때문에 다시 볼 검토를 모아 봅니다."
+        description="새로 들어온 법령·안내서·사례와, 그에 따라 다시 살펴볼 검토를 모아 보여 드려요."
         action={
           unread.length > 0 && (
             <Button variant="outline" onClick={() => markUpdatesRead(unread.map((update) => update.id))}>
@@ -93,9 +93,9 @@ export function RegulationUpdatesPage() {
       <div className="grid items-start gap-5 lg:grid-cols-[minmax(0,1fr)_17rem]">
         <section aria-label="업데이트 목록" className="flex flex-col gap-3">
           {feed.isPending && [0, 1, 2].map((i) => <Skeleton key={i} className="h-36 w-full" />)}
-          {feed.isError && <LoadError what="지식베이스 문서 목록" hint="세션 서버(2번)와 지식베이스(1번)가 켜져 있는지 확인해 주세요." onRetry={() => feed.refetch()} />}
+          {feed.isError && <LoadError what="규정 자료 목록" onRetry={() => feed.refetch()} />}
           {feed.data && visible.length === 0 && (
-            <p className="rounded-xl border border-dashed p-10 text-center text-sm text-muted-foreground">{unreadOnly ? '새로 확인할 업데이트가 없습니다.' : '아직 업데이트가 없습니다.'}</p>
+            <p className="rounded-xl border border-dashed p-10 text-center text-sm text-muted-foreground">{unreadOnly ? '새로 확인할 업데이트가 없어요.' : '아직 업데이트가 없어요.'}</p>
           )}
           {visible.map((update) => (
             <UpdateCard key={update.id} update={update} unread={!read[update.id]} impacted={impacted(update)} />
@@ -140,7 +140,7 @@ function UpdateCard({ update, unread, impacted }: { update: RegulationUpdate; un
           </ul>
         </div>
       ) : (
-        <p className="text-xs text-muted-foreground">이 문서를 근거로 쓴 이전 검토는 없습니다. 다음 검토부터 반영됩니다.</p>
+        <p className="text-xs text-muted-foreground">이 문서를 근거로 쓴 지난 검토는 없어요. 다음 검토부터 반영돼요.</p>
       )}
     </article>
   )
@@ -159,7 +159,7 @@ function UpcomingList({ upcoming }: { upcoming: UpcomingDocument[] }) {
         시행 예정
       </h2>
       {upcoming.length === 0 ? (
-        <p className="text-sm text-muted-foreground">시행 예정인 문서가 없습니다.</p>
+        <p className="text-sm text-muted-foreground">시행 예정인 문서가 없어요.</p>
       ) : (
         <ol className="flex flex-col gap-3">
           {upcoming.slice(0, 6).map((doc) => {
@@ -181,7 +181,7 @@ function UpcomingList({ upcoming }: { upcoming: UpcomingDocument[] }) {
       )}
       <p className="flex gap-1.5 text-xs leading-relaxed text-muted-foreground">
         <TriangleAlert className="mt-0.5 size-3.5 shrink-0" aria-hidden />
-        시행일이 지나면 지식베이스가 새 조문으로 바뀌고, 이전 조문을 인용한 검토의 근거에는 "현행이 아님" 안내가 붙습니다.
+        시행일이 지나면 새 조문이 근거로 쓰이고, 이전 조문을 인용한 검토의 근거에는 "현행이 아님" 안내가 붙어요.
       </p>
     </aside>
   )

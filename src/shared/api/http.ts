@@ -37,17 +37,17 @@ async function request<T>(url: string, init: RequestInit): Promise<T> {
     // 로그인 쿠키를 함께 보낸다 (서버 주소를 따로 적어 다른 주소로 부를 때도)
     response = await fetch(url, { ...init, credentials: 'include' })
   } catch {
-    throw new ApiError(0, '서버에 연결하지 못했습니다.')
+    throw new ApiError(0, '지금 연결이 원활하지 않아요.')
   }
   const body: unknown = await response.json().catch(() => null)
   if (isProxyUnreachable(body)) {
-    throw new ApiError(0, '서버에 연결하지 못했습니다.')
+    throw new ApiError(0, '지금 연결이 원활하지 않아요.')
   }
   if (response.status === 401) {
     window.dispatchEvent(new Event(AUTH_EXPIRED_EVENT))
   }
   if (!response.ok) {
-    throw new ApiError(response.status, `요청이 실패했습니다 (${response.status}).`, body)
+    throw new ApiError(response.status, `요청을 처리하지 못했어요 (${response.status}).`, body)
   }
   return body as T
 }
@@ -101,8 +101,8 @@ export async function postNoContent(baseUrl: string, path: string): Promise<void
   try {
     response = await fetch(buildUrl(baseUrl, path), { method: 'POST', credentials: 'include' })
   } catch {
-    throw new ApiError(0, '서버에 연결하지 못했습니다.')
+    throw new ApiError(0, '지금 연결이 원활하지 않아요.')
   }
-  if (!response.ok) throw new ApiError(response.status, `요청이 실패했습니다 (${response.status}).`)
+  if (!response.ok) throw new ApiError(response.status, `요청을 처리하지 못했어요 (${response.status}).`)
 }
 

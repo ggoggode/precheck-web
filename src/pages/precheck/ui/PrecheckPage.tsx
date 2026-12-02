@@ -70,7 +70,7 @@ export function PrecheckPage({ resumeId, initialDraft }: { resumeId?: string; in
   const [demo, setDemo] = useState(resumed?.demo ?? false)
   const [round, setRound] = useState(resumed?.round ?? 0)
   const [error, setError] = useState<string | null>(null)
-  const [notice, setNotice] = useState<string | null>(resumed ? '저장해 둔 검토를 이어서 합니다.' : null)
+  const [notice, setNotice] = useState<string | null>(resumed ? '저장해 둔 검토를 이어서 진행할게요.' : null)
 
   function finish(result: SessionResult, asked: string, answers: Record<string, string>, nextRound: number) {
     const next = result.step
@@ -95,7 +95,7 @@ export function PrecheckPage({ resumeId, initialDraft }: { resumeId?: string; in
   }
 
   function fail(cause: unknown) {
-    setError(cause instanceof Error ? cause.message : '알 수 없는 오류가 났습니다.')
+    setError(cause instanceof ApiError && cause.status === 0 ? '지금 연결이 원활하지 않아요.' : '검토하는 중에 문제가 생겼어요.')
     setStage('error')
   }
 
@@ -123,7 +123,7 @@ export function PrecheckPage({ resumeId, initialDraft }: { resumeId?: string; in
           // 2번이 재시작돼 세션이 사라졌다. 처음 질문으로 다시 검토한다 (적은 답은 다시 물어본다)
           if (cause instanceof ApiError && cause.status === 404) {
             discardPausedReview(sessionId)
-            setNotice('시간이 지나 세션이 끝났어요. 처음 질문으로 다시 검토합니다.')
+            setNotice('시간이 지나 검토가 끊겼어요. 처음 질문으로 다시 검토할게요.')
             submitQuestion(question)
             return
           }
@@ -161,7 +161,7 @@ export function PrecheckPage({ resumeId, initialDraft }: { resumeId?: string; in
         <StepBar stage={stage} />
         {demo && (
           <Badge variant="outline" role="status">
-            데모 모드 · 실제 판정이 아닙니다
+            예시 화면 · 실제 판정이 아니에요
           </Badge>
         )}
       </div>
@@ -215,8 +215,8 @@ export function PrecheckPage({ resumeId, initialDraft }: { resumeId?: string; in
 
       {stage === 'error' && (
         <section role="alert" className="flex flex-col gap-3 rounded-2xl border border-destructive/30 bg-destructive/5 p-5">
-          <h2 className="font-semibold">검토를 끝내지 못했어요</h2>
-          <p className="text-sm">{error} 세션 서버가 켜져 있는지 확인해 주세요.</p>
+          <h2 className="font-semibold">검토를 마치지 못했어요</h2>
+          <p className="text-sm">{error} 잠시 뒤 다시 시도해 주세요.</p>
           <div className="flex gap-2">
             <Button onClick={() => submitQuestion(question)}>다시 시도</Button>
             <Button variant="outline" onClick={edit}>

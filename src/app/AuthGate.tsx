@@ -31,7 +31,7 @@ export function AuthGate() {
   if (me.isError) {
     return (
       <div className="mx-auto max-w-md pt-[20vh]">
-        <LoadError what="로그인 정보" hint="action 서버가 켜져 있는지 확인해 주세요." onRetry={() => void me.refetch()} />
+        <LoadError what="로그인 정보" onRetry={() => void me.refetch()} />
       </div>
     )
   }
@@ -39,7 +39,7 @@ export function AuthGate() {
     return (
       <div className="flex min-h-svh items-center justify-center gap-2 text-sm text-muted-foreground">
         <Spinner />
-        로그인 확인 중
+        로그인 정보를 확인하고 있어요
       </div>
     )
   }

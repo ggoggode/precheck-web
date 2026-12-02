@@ -26,8 +26,8 @@ export function DashboardPage() {
   if (!isManager) {
     return (
       <div className="rounded-xl border border-dashed p-14 text-center">
-        <p className="font-medium">담당자만 볼 수 있는 화면입니다</p>
-        <p className="mt-1 text-sm text-muted-foreground">사이드바에서 역할을 담당자로 바꾸면 볼 수 있습니다.</p>
+        <p className="font-medium">담당자만 볼 수 있는 화면이에요</p>
+        <p className="mt-1 text-sm text-muted-foreground">필요하면 개인정보 담당자에게 문의해 주세요.</p>
       </div>
     )
   }
@@ -36,7 +36,7 @@ export function DashboardPage() {
     <div className="flex flex-col gap-8">
       <PageHeader
         title="대시보드"
-        description={stats.dataUpdatedAt > 0 ? `${formatDateTime(new Date(stats.dataUpdatedAt))} 기준` : '판정 통계를 불러오는 중입니다'}
+        description={stats.dataUpdatedAt > 0 ? `${formatDateTime(new Date(stats.dataUpdatedAt))} 기준` : '판정 통계를 불러오고 있어요'}
         action={
           <Button variant="outline" onClick={() => stats.refetch()}>
             새로고침
@@ -51,17 +51,17 @@ export function DashboardPage() {
       <section aria-labelledby="result-title" className="flex flex-col gap-3">
         <SectionHeading
           id="result-title"
-          title="점검 결과"
+          title="검토 결과"
           count={stats.data && `총 ${stats.data.total}건`}
           hint={
             <>
-              <p>점검 한 건마다 나온 최종 결과입니다.</p>
-              <p>되물음은 정보가 모자라 판정하지 못하고 다시 물어본 점검입니다.</p>
+              <p>검토 한 건마다 나온 최종 결과예요.</p>
+              <p>정보 필요는 정보가 부족해 판정 전에 다시 여쭤본 검토예요.</p>
             </>
           }
         />
         {stats.isPending && <Skeleton className="h-24 w-full" />}
-        {stats.isError && <LoadError what="점검 결과" hint="판정 서버가 켜져 있는지 확인해 주세요." onRetry={() => stats.refetch()} />}
+        {stats.isError && <LoadError what="검토 결과" onRetry={() => stats.refetch()} />}
         {stats.data && <ResultCards stats={stats.data} />}
       </section>
 
@@ -71,14 +71,14 @@ export function DashboardPage() {
           title="쟁점별 판정"
           hint={
             <>
-              <p>점검 한 건에 쟁점이 여러 개 들어갈 수 있습니다.</p>
-              <p>그래서 여기 건수는 위의 점검 건수와 다릅니다.</p>
-              <p>쟁점 가운데 가장 엄격한 판정이 그 점검의 최종 결과가 됩니다.</p>
+              <p>검토 한 건에 쟁점이 여러 개 들어갈 수 있어요.</p>
+              <p>그래서 여기 건수는 위의 검토 건수와 달라요.</p>
+              <p>쟁점 가운데 가장 엄격한 판정이 그 검토의 최종 결과가 돼요.</p>
             </>
           }
         />
         {stats.isPending && <Skeleton className="h-64 w-full" />}
-        {stats.isError && <LoadError what="쟁점별 판정" hint="판정 서버가 켜져 있는지 확인해 주세요." onRetry={() => stats.refetch()} />}
+        {stats.isError && <LoadError what="쟁점별 판정" onRetry={() => stats.refetch()} />}
         {stats.data && <IssueTable rows={stats.data.byIssue} />}
       </section>
 
@@ -104,9 +104,9 @@ function Kpis({ stats, loading }: { stats: IssueStats | undefined; loading: bool
   return (
     <section aria-label="핵심 지표" className="grid grid-cols-2 gap-3 lg:grid-cols-4">
       <Kpi label="확인할 검토" value={openCount} unit="건" note={`답변 완료 ${done}건 · 메모 ${memos}개`} to />
-      <Kpi label="점검 건수" value={stats?.total} unit="건" note="사내 판정까지 간 점검 전체" loading={loading} />
+      <Kpi label="검토 건수" value={stats?.total} unit="건" note="판정 단계까지 진행한 검토 전체" loading={loading} />
       <Kpi label="추가 조치가 필요한 비율" value={stats && percent(risky, judged)} unit="%" note="조건부 가능·불가 판정" loading={loading} />
-      <Kpi label="되물음 비율" value={stats && percent(stats.needInfo, stats.total)} unit="%" note={stats ? `사내 정보 부족 ${stats.needInfo}건` : ''} loading={loading} />
+      <Kpi label="정보 필요 비율" value={stats && percent(stats.needInfo, stats.total)} unit="%" note={stats ? `정보가 더 필요했던 검토 ${stats.needInfo}건` : ''} loading={loading} />
     </section>
   )
 }
@@ -141,14 +141,14 @@ function Kpi({ label, value, unit, note, loading, to }: { label: string; value: 
 
 function ResultCards({ stats }: { stats: IssueStats }) {
   if (stats.total === 0) {
-    return <p className="text-sm text-muted-foreground">아직 점검 기록이 없습니다.</p>
+    return <p className="text-sm text-muted-foreground">아직 검토 기록이 없어요.</p>
   }
   return (
     <div className="grid grid-cols-2 gap-3 sm:grid-cols-5">
       {stats.overall.map(({ verdict, count }) => (
         <ResultCard key={verdict} label={<VerdictBadge verdict={verdict} />} count={count} />
       ))}
-      <ResultCard label={<Badge variant="outline">되물음</Badge>} count={stats.needInfo} />
+      <ResultCard label={<Badge variant="outline">정보 필요</Badge>} count={stats.needInfo} />
     </div>
   )
 }
@@ -234,7 +234,7 @@ function RecentReviews() {
       {history.isPending ? (
         <Skeleton className="h-32 w-full" />
       ) : recent.length === 0 ? (
-        <p className="text-sm text-muted-foreground">아직 검토가 없습니다.</p>
+        <p className="text-sm text-muted-foreground">아직 검토가 없어요.</p>
       ) : (
         <ol className="flex flex-col gap-2">
           {recent.map((entry) => (
@@ -242,7 +242,7 @@ function RecentReviews() {
               <Link to="/history/$sessionId" params={{ sessionId: entry.sessionId }} className="truncate hover:underline">
                 {entry.question}
               </Link>
-              {entry.outcome.kind === 'verdict' ? <VerdictBadge verdict={entry.outcome.verdict} /> : <Badge variant="outline">되물음</Badge>}
+              {entry.outcome.kind === 'verdict' ? <VerdictBadge verdict={entry.outcome.verdict} /> : <Badge variant="outline">정보 필요</Badge>}
             </li>
           ))}
         </ol>
@@ -269,7 +269,7 @@ function InternalSummary() {
         <dt className="text-muted-foreground">마케팅 동의 없는 수집 경로</dt>
         <dd className="text-right tabular-nums">{count(notConsented, '개')}</dd>
       </dl>
-      {vendors.isError && <p className="mt-2 text-xs text-destructive">판정 서버(3번)에 연결하지 못했습니다.</p>}
+      {vendors.isError && <p className="mt-2 text-xs text-destructive">사내 현황을 불러오지 못했어요. 잠시 뒤 다시 시도해 주세요.</p>}
     </Panel>
   )
 }
@@ -282,9 +282,9 @@ function UpdatesSummary() {
   return (
     <Panel title="규정 업데이트" action={<MoreLink to="/updates">전체 보기</MoreLink>}>
       {feed.isError ? (
-        <p className="text-sm text-muted-foreground">지식베이스 문서 목록을 불러오지 못했습니다.</p>
+        <p className="text-sm text-muted-foreground">규정 자료 목록을 불러오지 못했어요.</p>
       ) : updates.length === 0 ? (
-        <p className="text-sm text-muted-foreground">새 문서가 없습니다.</p>
+        <p className="text-sm text-muted-foreground">새 문서가 없어요.</p>
       ) : (
         <div className="flex flex-col gap-2">
           {unread > 0 && <Badge className="bg-secondary text-secondary-foreground">안 읽음 {unread}건</Badge>}

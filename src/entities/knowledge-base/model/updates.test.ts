@@ -27,13 +27,13 @@ describe('buildRegulationFeed', () => {
 
   it('같은 문서의 앞 판이 있으면 대체한다고 적는다', () => {
     const guide = feed.updates.find((u) => u.id === 'GUIDE@v2025-07')
-    expect(guide).toMatchObject({ base: 'GUIDE', kind: '안내서·지침', summary: '안내서 2025-07 판이 2024-11 판을 대체합니다.', meta: '현행 · 개인정보 보호법' })
-    expect(feed.updates.find((u) => u.id === 'QA@v2024-12')?.summary).toBe('질의응답 2024-12 판이 지식베이스에 들어왔습니다.')
+    expect(guide).toMatchObject({ base: 'GUIDE', kind: '안내서·지침', summary: '안내서 2025-07 판이 2024-11 판을 대신해요.', meta: '현행 · 개인정보 보호법' })
+    expect(feed.updates.find((u) => u.id === 'QA@v2024-12')?.summary).toBe('질의응답 2024-12 판이 새로 추가됐어요.')
   })
 
   it('시행 예정 문서는 따로 모으고 요약에 시행 전이라고 적는다', () => {
     expect(feed.upcoming).toEqual([{ id: 'PIPA@v2027-03-01', title: '문서 PIPA@v2027-03-01', date: '2027-03-01' }])
-    expect(feed.updates[0]).toMatchObject({ kind: '법령 개정', pending: true, summary: '법령 2027-03-01 판이 지식베이스에 들어왔습니다. 아직 시행 전입니다.' })
+    expect(feed.updates[0]).toMatchObject({ kind: '법령 개정', pending: true, summary: '법령 2027-03-01 판이 새로 추가됐어요. 아직 시행 전이에요.' })
   })
 })
 

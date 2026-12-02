@@ -48,7 +48,7 @@ export function FollowupPanel({ sessionId, context, onRereview }: FollowupPanelP
           <MessagesSquare className="size-4 text-primary" aria-hidden />
           궁금한 점 더 물어보기
         </h2>
-        <p className="text-sm text-muted-foreground">이 판정과 근거를 바탕으로 답합니다. 판정은 바뀌지 않고, 조건이 달라지는 내용이면 다시 검토하도록 알려드려요.</p>
+        <p className="text-sm text-muted-foreground">이 판정과 근거를 바탕으로 답해 드려요. 판정 자체는 바뀌지 않고, 조건이 달라지는 내용이면 다시 검토하도록 알려 드려요.</p>
       </div>
 
       {turns.length > 0 && (
@@ -71,7 +71,7 @@ export function FollowupPanel({ sessionId, context, onRereview }: FollowupPanelP
 
       {ask.isError && (
         <p role="alert" className="rounded-lg border border-red-200 bg-red-50 p-3 text-sm text-red-800">
-          답을 받지 못했습니다. 잠시 후 다시 물어봐 주세요.
+          답을 받지 못했어요. 잠시 뒤 다시 물어봐 주세요.
         </p>
       )}
 
@@ -142,7 +142,7 @@ function TurnItem({ turn, onRereview }: { turn: FollowupTurn; onRereview: () => 
         )}
         <span className="text-xs text-muted-foreground">
           {formatShortDateTime(new Date(turn.askedAt))}
-          {turn.demo && ' · 데모 답변'}
+          {turn.demo && ' · 예시 답변'}
         </span>
       </div>
     </li>

@@ -29,17 +29,17 @@ export function ProcessingSection() {
         count={summary && `최근 검토 ${summary.total}건`}
         hint={
           <>
-            <p>담당자가 저장한 검토 상태로 센 현황입니다. 검토 상태를 저장하지 않은 검토는 답변 대기로 셉니다.</p>
-            <p>답변까지 걸린 시간은 검토를 시작한 때부터 답변 완료로 저장한 때까지입니다.</p>
-            <p>요청 부서는 요청자 칸의 첫 단어입니다 (예: 마케팅팀 홍길동 → 마케팅팀).</p>
+            <p>담당자가 저장한 검토 상태를 기준으로 센 현황이에요. 상태를 저장하지 않은 검토는 답변 대기로 세요.</p>
+            <p>답변까지 걸린 시간은 검토를 시작한 때부터 답변 완료로 저장한 때까지예요.</p>
+            <p>요청 부서는 요청자 칸의 첫 단어로 구분해요 (예: 마케팅팀 홍길동 → 마케팅팀).</p>
           </>
         }
       />
       {history.isPending && <Skeleton className="h-48 w-full" />}
-      {history.isError && <LoadError what="검토 현황" hint="판정 서버가 켜져 있는지 확인해 주세요." onRetry={() => history.refetch()} />}
+      {history.isError && <LoadError what="검토 현황" onRetry={() => history.refetch()} />}
       {summary &&
         (summary.total === 0 ? (
-          <p className="text-sm text-muted-foreground">아직 검토가 없습니다.</p>
+          <p className="text-sm text-muted-foreground">아직 검토가 없어요.</p>
         ) : (
           <>
             <div className="grid gap-3 lg:grid-cols-3">
@@ -108,7 +108,7 @@ function AnswerTimeCard({ summary }: { summary: ProcessingSummary }) {
             <span className="text-xs text-muted-foreground">답변 완료 {time.count}건 기준</span>
           </>
         ) : (
-          <p className="text-sm text-muted-foreground">아직 답변 완료로 저장한 검토가 없습니다.</p>
+          <p className="text-sm text-muted-foreground">아직 답변 완료로 저장한 검토가 없어요.</p>
         )}
       </CardContent>
     </Card>
@@ -124,7 +124,7 @@ function DeptCard({ rows, noRequester }: { rows: DeptCount[]; noRequester: numbe
       </CardHeader>
       <CardContent className="flex flex-col gap-2.5">
         {rows.length === 0 ? (
-          <p className="text-sm text-muted-foreground">요청자를 적은 검토가 없습니다. 새 검토요청에서 요청자를 적으면 부서별로 모입니다.</p>
+          <p className="text-sm text-muted-foreground">요청자를 적은 검토가 아직 없어요. 새 검토요청에서 요청자를 적으면 부서별로 모아 볼 수 있어요.</p>
         ) : (
           <ul className="flex flex-col gap-2.5">
             {rows.map((row) => (
@@ -149,7 +149,7 @@ function WaitingCard({ summary }: { summary: ProcessingSummary }) {
       </CardHeader>
       <CardContent>
         {summary.waiting.length === 0 ? (
-          <p className="text-sm text-muted-foreground">답변을 기다리는 검토가 없습니다.</p>
+          <p className="text-sm text-muted-foreground">답변을 기다리는 검토가 없어요.</p>
         ) : (
           <ol className="flex flex-col divide-y">
             {summary.waiting.map(({ entry, status, requester, waitedMs }) => (

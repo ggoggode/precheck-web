@@ -23,7 +23,6 @@ const PERMISSION_CLASS: Record<Permission, string> = {
 
 const TRIGGER_CLASS = 'px-3 data-active:text-primary after:bg-primary'
 
-const SERVER_HINT = '판정 서버(3번)가 켜져 있는지 확인해 주세요.'
 const NUMBER = new Intl.NumberFormat('ko-KR')
 
 function Count({ n }: { n: number | undefined }) {
@@ -63,8 +62,8 @@ export function InternalStatusPage() {
         title={canEdit ? '사내 현황 관리' : '사내 현황'}
         description={
           canEdit
-            ? '판정할 때 대조하는 수탁사 계약, 입점 판매자, 동의 현황입니다. 수탁사를 고치면 다음 검토부터 판정에 반영됩니다.'
-            : '판정할 때 대조하는 수탁사 계약, 입점 판매자, 동의 현황입니다. 수정이 필요하면 관리자에게 요청해 주세요.'
+            ? '판정할 때 참고하는 수탁사 계약, 입점 판매자, 동의 현황이에요. 수탁사 정보를 고치면 다음 검토부터 판정에 반영돼요.'
+            : '판정할 때 참고하는 수탁사 계약, 입점 판매자, 동의 현황이에요. 수정이 필요하면 관리자에게 요청해 주세요.'
         }
       />
 
@@ -98,7 +97,7 @@ export function InternalStatusPage() {
               id="vendor-title"
               title="수탁사"
               count={vendors.data && `${vendors.data.length}곳`}
-              hint={<p>위탁 계약에 적힌 조건입니다. 재위탁·국외 이전·AI 학습 판정이 이 값을 씁니다.</p>}
+              hint={<p>위탁 계약에 적힌 조건이에요. 재위탁·국외 이전·AI 학습 판정에 쓰여요.</p>}
               action={
                 canEdit && (
                   <Button size="sm" onClick={() => show({ kind: 'create' })} disabled={!vendors.data}>
@@ -109,7 +108,7 @@ export function InternalStatusPage() {
               }
             />
             {vendors.isPending && <Skeleton className="h-48 w-full" />}
-            {vendors.isError && <LoadError what="수탁사 목록" hint={SERVER_HINT} onRetry={() => vendors.refetch()} />}
+            {vendors.isError && <LoadError what="수탁사 목록" onRetry={() => vendors.refetch()} />}
             {vendors.data && (
               <Table>
                 <TableHeader>
@@ -182,9 +181,9 @@ export function InternalStatusPage() {
 
         <TabsContent value="partners">
           <section aria-labelledby="partner-title" className="flex flex-col gap-3">
-            <SectionHeading id="partner-title" title="입점 판매자" count={partners.data && `${partners.data.length}곳`} hint={<p>주문 정보를 제공받는 판매자입니다. 제3자 제공 판정이 이 값을 씁니다.</p>} />
+            <SectionHeading id="partner-title" title="입점 판매자" count={partners.data && `${partners.data.length}곳`} hint={<p>주문 정보를 제공받는 판매자예요. 제3자 제공 판정에 쓰여요.</p>} />
             {partners.isPending && <Skeleton className="h-32 w-full" />}
-            {partners.isError && <LoadError what="입점 판매자 목록" hint={SERVER_HINT} onRetry={() => partners.refetch()} />}
+            {partners.isError && <LoadError what="입점 판매자 목록" onRetry={() => partners.refetch()} />}
             {partners.data && (
               <ul className="grid gap-2 md:grid-cols-2">
                 {partners.data.map((partner) => (
@@ -205,9 +204,9 @@ export function InternalStatusPage() {
 
         <TabsContent value="consents">
           <section aria-labelledby="consent-title" className="flex flex-col gap-3">
-            <SectionHeading id="consent-title" title="마케팅 수신 동의" hint={<p>수집 경로마다 마케팅 정보를 보내도 된다는 동의를 받았는지입니다. 광고성 정보 판정이 이 값을 씁니다.</p>} />
+            <SectionHeading id="consent-title" title="마케팅 수신 동의" hint={<p>수집 경로별로 마케팅 정보를 보내도 된다는 동의를 받았는지 보여 줘요. 광고성 정보 판정에 쓰여요.</p>} />
             {consents.isPending && <Skeleton className="h-32 w-full" />}
-            {consents.isError && <LoadError what="동의 현황" hint={SERVER_HINT} onRetry={() => consents.refetch()} />}
+            {consents.isError && <LoadError what="동의 현황" onRetry={() => consents.refetch()} />}
             {consents.data && (
               <ul className="grid gap-2 md:grid-cols-2">
                 {consents.data.map((channel) => (

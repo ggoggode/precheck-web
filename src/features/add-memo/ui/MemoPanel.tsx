@@ -85,7 +85,7 @@ export function MemoPanel({ sessionId, seed, memos }: MemoPanelProps) {
       </Button>
       {adding.isError && (
         <p role="alert" className="text-xs text-destructive">
-          메모를 남기지 못했습니다. 판정 서버가 켜져 있는지 확인하고 다시 눌러 주세요.
+          메모를 남기지 못했어요. 잠시 뒤 다시 시도해 주세요.
         </p>
       )}
     </aside>

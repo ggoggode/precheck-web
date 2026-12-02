@@ -46,11 +46,11 @@ export function ReviewDetailPage({ sessionId }: { sessionId: string }) {
       <div className="flex flex-col gap-4">
         {back}
         {review.isError ? (
-          <LoadError what="검토 내용" hint="판정 서버가 켜져 있는지 확인해 주세요." onRetry={() => review.refetch()} />
+          <LoadError what="검토 내용" onRetry={() => review.refetch()} />
         ) : (
           <div className="flex flex-col items-center gap-3 rounded-xl border border-dashed py-14 text-center">
-            <p className="font-medium">이 검토를 찾을 수 없습니다</p>
-            <p className="text-sm text-muted-foreground">주소가 잘못됐거나 판정 서버에 기록이 없습니다.</p>
+            <p className="font-medium">이 검토를 찾을 수 없어요</p>
+            <p className="text-sm text-muted-foreground">주소가 잘못됐거나 더 이상 남아 있지 않은 검토예요.</p>
             <Button asChild>
               <Link to="/history">{backLabel}으로</Link>
             </Button>
@@ -94,9 +94,9 @@ function DetailBody({ sessionId, detail, record, isManager, back, loadFailed, on
   return (
     <div className="flex flex-col gap-5">
       {back}
-      {demo && <p className="rounded-lg border border-amber-300 bg-amber-50 p-3 text-sm text-amber-950">데모 데이터로 만든 검토입니다. 실제 판정이 아닙니다.</p>}
-      {loadFailed && <LoadError what="판정 서버의 기록" hint="이 브라우저에 남은 내용만 보입니다." onRetry={onRetry} />}
-      {!loadFailed && !demo && savedRecords.failed && <LoadError what="저장된 검토 상태와 메모" hint="판정 서버가 켜져 있는지 확인해 주세요." onRetry={savedRecords.retry} />}
+      {demo && <p className="rounded-lg border border-amber-300 bg-amber-50 p-3 text-sm text-amber-950">예시로 만든 검토예요. 실제 판정이 아니에요.</p>}
+      {loadFailed && <LoadError what="검토 내용 전체" hint="지금은 이 기기에 남아 있는 내용만 보여요. 잠시 뒤 다시 시도해 주세요." onRetry={onRetry} />}
+      {!loadFailed && !demo && savedRecords.failed && <LoadError what="저장된 검토 상태와 메모" onRetry={savedRecords.retry} />}
 
       <ReviewSummary detail={detail} record={record} />
 
@@ -109,7 +109,7 @@ function DetailBody({ sessionId, detail, record, isManager, back, loadFailed, on
       {detail ? (
         <ResultTabs sessionId={sessionId} detail={detail} seed={seed} edited={edited} canEdit={isManager} />
       ) : (
-        <p className="rounded-xl border border-dashed p-6 text-sm text-muted-foreground">판정 서버에 이 검토의 판정 내용이 없습니다. 사내 판정 연동이 꺼져 있었거나 서버에 닿지 못했을 수 있습니다.</p>
+        <p className="rounded-xl border border-dashed p-6 text-sm text-muted-foreground">이 검토에는 판정 내용이 없어요. 검토할 때 판정까지 마치지 못했을 수 있어요. 판정이 필요하면 같은 질문으로 다시 검토해 주세요.</p>
       )}
 
       {/* 같은 업체·쟁점의 지난 판정. 최종 판정을 정하기 전에 참고한다 (개정 전 기준이면 표시) */}

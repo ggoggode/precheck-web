@@ -60,7 +60,7 @@ export interface ReviewDetail {
   documents: ReviewDocument[]
   branches: BranchOutcome[]
   warnings: string[]
-  /** 3번이 확인하지 못한 조건 */
+  /** 3번이 확인하지 못한 조건 (화면 글로 바꾼 이름) */
   missing: string[]
 }
 
@@ -92,6 +92,33 @@ const SLOT_LABEL: Record<SlotKey, string> = {
   ai_training: 'AI 학습',
   storage_location: '보관 위치',
   collection_channel: '수집 경로',
+}
+
+// 3번이 "확인하지 못한 조건"에만 쓰는 이름. 3번 이름에 2번 이름이 섞여 온다 (action: contract_adapter.py의 MISSING_NAME)
+const MISSING_ONLY_LABEL: Record<string, string> = {
+  data_origin: '정보 출처',
+  issue_type: '처리 유형',
+  issues: '처리 유형',
+  counterparty_use: '상대의 이용 방식',
+  counterparty_relation: '상대와의 관계',
+  purpose_relation: '당초 수집 목적과의 관련성',
+  storage: '보관·학습',
+}
+
+/** 확인하지 못한 조건의 이름을 화면 글로. 목록에 없으면(이미 한글 문구인 경우 포함) 그대로 */
+export function missingLabel(name: string): string {
+  return (SLOT_LABEL as Record<string, string>)[name] ?? MISSING_ONLY_LABEL[name] ?? name
+}
+
+/**
+ * 회신문의 "- storage_location"처럼 조건 이름만 적힌 줄을 화면 글로 바꾼다.
+ * 3번이 회신문을 만들 때 이름을 그대로 찍기 때문이다. 3번이 문구로 바꿔 주면 이 함수는 지운다.
+ */
+export function withSlotLabels(text: string): string {
+  return text.replace(/^([ \t]*-[ \t]*)([a-z_]+)[ \t]*$/gm, (line: string, bullet: string, name: string) => {
+    const label = missingLabel(name)
+    return label === name ? line : `${bullet}${label}`
+  })
 }
 
 /** 서버 값을 화면에 적을 글로 바꾼다. 적을 것이 없으면 null */
@@ -137,7 +164,7 @@ export function toReviewDetail(dto: LogDetailDto): ReviewDetail {
     actions: (response.actions ?? []).map((a) => ({ step: a.step, text: a.text, evidenceIds: a.evidence_ids ?? [] })),
     documents: DOCUMENT_KINDS.flatMap((kind) => {
       const text = documents[kind]
-      return text ? [{ kind, title: DOCUMENT_TITLE[kind], text }] : []
+      return text ? [{ kind, title: DOCUMENT_TITLE[kind], text: withSlotLabels(text) }] : []
     }),
     branches: (response.branches ?? []).map((b) => ({
       condition: b.condition,
@@ -145,7 +172,7 @@ export function toReviewDetail(dto: LogDetailDto): ReviewDetail {
       note: b.note ?? '',
     })),
     warnings: response.warnings ?? [],
-    missing: response.missing ?? [],
+    missing: [...new Set((response.missing ?? []).map(missingLabel))],
   }
 }
 

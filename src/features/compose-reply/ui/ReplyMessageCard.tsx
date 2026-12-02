@@ -45,7 +45,7 @@ export function ReplyMessageCard({ sessionId, seed, draft, edited }: ReplyMessag
         onChange={(event) => editDocument(sessionId, seed, MESSENGER_REPLY_KIND, event.target.value)}
         className="min-h-48 w-full rounded-lg border bg-muted/40 p-3 text-sm leading-relaxed outline-none focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/30"
       />
-      <p className="text-xs text-muted-foreground">고친 내용은 바로 저장됩니다. 최종 판정을 바꾸면 초안도 그 판정으로 바뀝니다 (고친 글은 그대로 둡니다).</p>
+      <p className="text-xs text-muted-foreground">고친 내용은 바로 저장돼요. 최종 판정을 바꾸면 초안도 그 판정에 맞게 바뀌고, 직접 고친 글은 그대로 유지돼요.</p>
     </section>
   )
 }

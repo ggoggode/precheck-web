@@ -18,7 +18,7 @@ describe('articleLabel', () => {
 
 describe('lawSyncMessage', () => {
   it('끝난 결과는 바뀐 조문 수로 알려준다', () => {
-    expect(lawSyncMessage(done([]))).toContain('최신 상태')
+    expect(lawSyncMessage(done([]))).toContain('이미 최신')
     expect(lawSyncMessage(done(['PIPA:26', 'PIPA:22']))).toContain('조문 2개')
   })
 

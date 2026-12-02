@@ -32,7 +32,7 @@ export function SimilarReviews({ current }: { current: HistoryEntry }) {
           <History className="size-4 text-primary" aria-hidden />
           비슷한 지난 검토 {similar.length}건
         </h2>
-        <p className="text-sm text-muted-foreground">같은 업체·쟁점을 다룬 지난 판정입니다. 답변을 이전 판단과 맞출 때 참고하세요.</p>
+        <p className="text-sm text-muted-foreground">같은 업체·쟁점을 다룬 지난 판정이에요. 이전 판단과 답변을 맞출 때 참고해 보세요.</p>
       </div>
       <ul className="flex flex-col divide-y">
         {similar.map((item, index) => {

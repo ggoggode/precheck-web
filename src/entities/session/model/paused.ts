@@ -36,7 +36,7 @@ export type PausedReview =
 
 /** 목록에 보여줄 진행 상황 한 줄 */
 export function pausedStatus(review: PausedReview): string {
-  if (review.kind === 'need-info') return review.draft.trim() ? '사내 판정 정보 · 답 작성 중' : '사내 판정 정보 · 답 필요'
+  if (review.kind === 'need-info') return review.draft.trim() ? '추가 확인 · 답 작성 중' : '추가 확인 · 답 필요'
   const answered = review.questions.filter((q) => (review.answers[q.slot] ?? '').trim()).length
   return `추가 정보 ${answered}/${review.questions.length}개 답함`
 }

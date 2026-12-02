@@ -23,11 +23,11 @@ export function ChangeHistorySection() {
         id="changes-title"
         title="변경 이력"
         count={changes.data && (changes.data.length === SHOWN ? `최근 ${SHOWN}건` : `${changes.data.length}건`)}
-        hint={<p>수탁사와 재수탁사의 값을 누가 언제 바꿨는지입니다. 계약 조건이 바뀌면 판정이 달라지므로 지우지 않고 남깁니다. 관리자만 볼 수 있습니다.</p>}
+        hint={<p>수탁사와 재수탁사 정보를 누가 언제 바꿨는지 보여 줘요. 계약 조건이 바뀌면 판정이 달라질 수 있어 지우지 않고 남겨 둬요. 관리자만 볼 수 있어요.</p>}
       />
       {changes.isPending && <Skeleton className="h-32 w-full" />}
-      {changes.isError && <LoadError what="변경 이력" hint="판정 서버(3번)가 켜져 있는지 확인해 주세요." onRetry={() => changes.refetch()} />}
-      {changes.data && changes.data.length === 0 && <p className="rounded-lg border border-dashed p-4 text-sm text-muted-foreground">아직 바뀐 내용이 없습니다.</p>}
+      {changes.isError && <LoadError what="변경 이력" onRetry={() => changes.refetch()} />}
+      {changes.data && changes.data.length === 0 && <p className="rounded-lg border border-dashed p-4 text-sm text-muted-foreground">아직 바뀐 내용이 없어요.</p>}
       {changes.data && changes.data.length > 0 && (
         <ol className="flex flex-col gap-2">
           {changes.data.map((change) => (
