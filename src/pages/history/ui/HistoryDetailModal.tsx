@@ -1,7 +1,7 @@
 import type { ReactNode } from 'react'
 import { Link } from '@tanstack/react-router'
 import { ArrowRight } from 'lucide-react'
-import { useHistoryDetail, VerdictBadge, type LabeledValue, type ReviewDetail } from '@/entities/review'
+import { evidenceIdLabel, useHistoryDetail, VerdictBadge, type LabeledValue, type ReviewDetail } from '@/entities/review'
 import { formatDateTime } from '@/shared/lib/date'
 import { Badge } from '@/shared/ui/badge'
 import { Button } from '@/shared/ui/button'
@@ -199,9 +199,9 @@ function EvidenceIds({ ids }: { ids: string[] }) {
     <p className="flex flex-wrap items-center gap-1 text-xs text-muted-foreground">
       근거
       {ids.map((id) => (
-        <code key={id} className="rounded bg-muted px-1.5 py-0.5">
-          {id}
-        </code>
+        <span key={id} className="rounded bg-muted px-1.5 py-0.5">
+          {evidenceIdLabel(id)}
+        </span>
       ))}
     </p>
   )

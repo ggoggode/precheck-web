@@ -8,8 +8,8 @@ import { BindingBadge } from './BindingBadge'
 // 이보다 길면 접어 두고 "전체 보기"로 편다
 const FOLD_LENGTH = 160
 
-/** 근거 한 건. 원문이 길면 접어 둔다 */
-export function EvidenceCard({ load }: { load: EvidenceLoad }) {
+/** 근거 한 건. 원문이 길면 접어 둔다. missingLabel은 원문을 찾지 못했을 때 id 대신 적을 이름 */
+export function EvidenceCard({ load, missingLabel }: { load: EvidenceLoad; missingLabel?: string }) {
   const [open, setOpen] = useState(false)
   if (load.isPending) return <Skeleton className="h-24 w-full" />
   const { evidence } = load
@@ -17,7 +17,7 @@ export function EvidenceCard({ load }: { load: EvidenceLoad }) {
     return (
       <div className="rounded-lg border border-dashed p-3 text-sm text-muted-foreground">
         {load.notFound ? '지금은 찾을 수 없는 근거예요' : '근거 원문을 불러오지 못했어요'}
-        <code className="ml-2 rounded bg-muted px-1.5 py-0.5 text-xs">{load.id}</code>
+        <span className="ml-2 rounded bg-muted px-1.5 py-0.5 text-xs">{missingLabel ?? load.id}</span>
       </div>
     )
   }

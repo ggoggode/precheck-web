@@ -1,7 +1,7 @@
 import type { ReactNode } from 'react'
 import { ArrowRight, TriangleAlert } from 'lucide-react'
 import { BINDING_LABEL, BindingBadge, EvidenceCard, useEvidences, type Binding, type EvidenceLoad } from '@/entities/knowledge-base'
-import { evidenceIdsOf, VerdictBadge, type LabeledValue, type ReviewDetail } from '@/entities/review'
+import { evidenceIdLabel, evidenceIdsOf, VerdictBadge, type LabeledValue, type ReviewDetail } from '@/entities/review'
 import { DocumentEditor } from '@/features/edit-document'
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/shared/ui/tabs'
 
@@ -20,7 +20,7 @@ const TRIGGER_CLASS = 'px-3 data-active:text-primary after:bg-primary'
 export function ResultTabs({ sessionId, detail, seed, edited, canEdit }: ResultTabsProps) {
   const evidenceIds = evidenceIdsOf(detail)
   const evidences = useEvidences(evidenceIds)
-  const titleOf = (id: string) => evidences.find((load) => load.id === id)?.evidence?.title ?? id
+  const titleOf = (id: string) => evidences.find((load) => load.id === id)?.evidence?.title ?? evidenceIdLabel(id)
 
   return (
     <Tabs defaultValue="verdict" className="gap-4">
@@ -197,7 +197,7 @@ function EvidenceTab({ loads }: { loads: EvidenceLoad[] }) {
       <ul className="flex flex-col gap-2">
         {loads.map((load) => (
           <li key={load.id}>
-            <EvidenceCard load={load} />
+            <EvidenceCard load={load} missingLabel={evidenceIdLabel(load.id)} />
           </li>
         ))}
       </ul>

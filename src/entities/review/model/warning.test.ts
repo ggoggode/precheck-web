@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { toWarnings, toWarningText, withLawNames } from './warning'
+import { evidenceIdLabel, toWarnings, toWarningText, withLawNames } from './warning'
 
 describe('withLawNames', () => {
   it('1번 표기는 ":"로 조와 항을 나눠 읽는다', () => {
@@ -47,5 +47,14 @@ describe('toWarnings', () => {
       '해야 할 일 · 이번에 찾은 근거에 없어 인용하지 않은 조문: 개인정보 보호법 제18조 제1항',
       '폐지된 조문',
     ])
+  })
+})
+
+describe('evidenceIdLabel', () => {
+  it('법령과 판례 id는 읽는 이름으로, 모르는 id는 그대로 둔다', () => {
+    expect(evidenceIdLabel('PIPA-26-6')).toBe('개인정보 보호법 제26조 제6항')
+    expect(evidenceIdLabel('PIPA:26:1@v2023-09-15')).toBe('개인정보 보호법 제26조 제1항')
+    expect(evidenceIdLabel('PREC:2016do13263:r16')).toBe('판례 2016도13263')
+    expect(evidenceIdLabel('GUIDE_UNIFIED:p12@v2025-07')).toBe('GUIDE_UNIFIED:p12@v2025-07')
   })
 })

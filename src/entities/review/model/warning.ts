@@ -50,6 +50,11 @@ function evidenceLabel(id: string): string | null {
   return named === id ? null : named
 }
 
+/** 근거 id를 화면에 적을 이름으로. 근거 원문을 불러오지 못했을 때 id 대신 보여 준다. 모르는 id는 그대로 */
+export function evidenceIdLabel(id: string): string {
+  return evidenceLabel(id) ?? id
+}
+
 const SCOPE_LABEL: Record<string, string> = { 조치: '해야 할 일' }
 
 /** 주의 문장 하나를 화면 글로 바꾼다 */

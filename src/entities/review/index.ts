@@ -7,3 +7,4 @@ export { isVerdict, VERDICT_MEANING, VERDICTS, type Verdict } from './model/verd
 export { VerdictBadge } from './ui/VerdictBadge'
 export { ConditionsCard, type ConditionIssue } from './ui/ConditionsCard'
 export { toReplyMessage, type MessageIssue } from './model/message'
+export { evidenceIdLabel } from './model/warning'
