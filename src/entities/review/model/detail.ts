@@ -1,6 +1,7 @@
 import type { LogDetailDto } from '../api/historyApi'
 import { toHistoryEntry, type HistoryEntry } from './history'
 import { isVerdict, type Verdict } from './verdict'
+import { toWarnings, withLawNames } from './warning'
 
 /** "이름: 값" 한 쌍 */
 export interface LabeledValue {
@@ -121,6 +122,17 @@ export function withSlotLabels(text: string): string {
   })
 }
 
+/**
+ * 회신문은 담당자가 복사해 요청자·업체에 보내는 글이라, 서버끼리 쓰는 코드를 읽는 글로 바꾼다.
+ * - "- PIPA:26:1@v2023-09-15 개인정보 보호법 제26조 제1항 [의무]"처럼 근거 id 뒤에 이름이 이미 있는 줄은 id만 뺀다
+ * - "(근거: PIPA:26:1@v2023-09-15)"처럼 id만 있는 곳은 법 이름과 조·항으로 바꾼다 (법령이 아닌 근거 id는 그대로 둔다)
+ * 3번이 회신문을 읽는 글로 만들어 주면 이 함수는 지운다.
+ */
+export function toDocumentText(text: string): string {
+  const withoutListIds = text.replace(/^([ \t]*-[ \t]*)[A-Z][A-Z_]*:\S+[ \t]+(?=\S)/gm, '$1')
+  return withLawNames(withSlotLabels(withoutListIds))
+}
+
 /** 서버 값을 화면에 적을 글로 바꾼다. 적을 것이 없으면 null */
 function toText(value: unknown): string | null {
   if (value === null || value === undefined || value === '') return null
@@ -164,14 +176,14 @@ export function toReviewDetail(dto: LogDetailDto): ReviewDetail {
     actions: (response.actions ?? []).map((a) => ({ step: a.step, text: a.text, evidenceIds: a.evidence_ids ?? [] })),
     documents: DOCUMENT_KINDS.flatMap((kind) => {
       const text = documents[kind]
-      return text ? [{ kind, title: DOCUMENT_TITLE[kind], text: withSlotLabels(text) }] : []
+      return text ? [{ kind, title: DOCUMENT_TITLE[kind], text: toDocumentText(text) }] : []
     }),
     branches: (response.branches ?? []).map((b) => ({
       condition: b.condition,
       verdict: isVerdict(b.verdict) ? b.verdict : null,
       note: b.note ?? '',
     })),
-    warnings: response.warnings ?? [],
+    warnings: toWarnings(response.warnings ?? []),
     missing: [...new Set((response.missing ?? []).map(missingLabel))],
   }
 }

@@ -105,6 +105,16 @@ describe('toReviewDetail', () => {
   })
 })
 
+describe('회신문', () => {
+  it('근거 id를 법 이름과 조·항으로 바꾸고, 이름이 이미 적힌 근거 목록 줄에서는 id만 뺀다', () => {
+    const text = ['1. 계약으로 차단 (근거: PIPA:26:1@v2023-09-15, ICNA-50-1)', '■ 근거', '- PIPA:26:1@v2023-09-15 개인정보 보호법 제26조 제1항 [의무]', '- GUIDE_UNIFIED:p12@v2025-07 개인정보 처리 통합 안내서 [권고]'].join('\n')
+    const [reply] = toReviewDetail({ ...dto, response: { ...dto.response, documents: { reply: text } } }).documents
+    expect(reply.text).toBe(
+      ['1. 계약으로 차단 (근거: 개인정보 보호법 제26조 제1항, 정보통신망법 제50조 제1항)', '■ 근거', '- 개인정보 보호법 제26조 제1항 [의무]', '- 개인정보 처리 통합 안내서 [권고]'].join('\n'),
+    )
+  })
+})
+
 describe('evidenceIdsOf', () => {
   it('쟁점과 해야 할 일의 근거를 순서대로 한 번씩 모은다', () => {
     const detail = toReviewDetail({
